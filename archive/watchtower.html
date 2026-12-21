@@ -14,7 +14,7 @@
   <style>
     body { overflow: hidden; }
 
-    /* ─── Two-column layout (no right sidebar) ─── */
+    /* ─── Two-column layout ─── */
     .wt-layout {
       display: flex;
       height: calc(100vh - var(--nav-h) - env(safe-area-inset-top, 0px));
@@ -57,11 +57,12 @@
     .wt-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
 
     /* ── Toolbar ── */
-    .map-toolbar { display: flex; align-items: center; background: rgba(9,9,14,0.9); border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 10; }
-    .map-tab { padding: 0.65rem 1.25rem; font-family: var(--font-head); font-size: 0.58rem; font-weight: 600; letter-spacing: 0.1em; color: var(--text-dim); text-transform: uppercase; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.18s; border-right: 1px solid var(--border); }
+    .map-toolbar { display: flex; align-items: center; background: rgba(9,9,14,0.9); border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 10; overflow-x: auto; scrollbar-width: none; }
+    .map-toolbar::-webkit-scrollbar { display: none; }
+    .map-tab { padding: 0.65rem 1.15rem; flex-shrink: 0; font-family: var(--font-head); font-size: 0.56rem; font-weight: 600; letter-spacing: 0.1em; color: var(--text-dim); text-transform: uppercase; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.18s; border-right: 1px solid var(--border); }
     .map-tab.active { color: var(--teal); border-bottom-color: var(--teal); background: var(--teal-glow2); }
     .map-tab:hover:not(.active) { color: var(--text); background: var(--bg-3); }
-    .map-toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; padding: 0 0.75rem; }
+    .map-toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; padding: 0 0.75rem; flex-shrink: 0; }
     .map-action-btn { padding: 0.3rem 0.75rem; font-family: var(--font-head); font-size: 0.52rem; font-weight: 600; letter-spacing: 0.1em; color: var(--text-dim); border: 1px solid var(--border); border-radius: 4px; background: var(--bg-3); cursor: pointer; display: flex; align-items: center; gap: 0.3rem; text-transform: uppercase; transition: all 0.18s; }
     .map-action-btn:hover { border-color: var(--teal); color: var(--teal); }
 
@@ -72,20 +73,16 @@
     /* ════════════════
        MAP PANEL
     ════════════════ */
-
-    /* Situation header */
     .sit-header { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.75rem; flex-shrink: 0; background: rgba(9,9,14,0.9); border-bottom: 1px solid var(--border); }
     .sit-title { font-family: var(--font-head); font-size: 0.52rem; font-weight: 700; letter-spacing: 0.2em; color: var(--text-dim); text-transform: uppercase; }
     .sit-risk { padding: 0.15rem 0.55rem; border-radius: 3px; font-family: var(--font-head); font-size: 0.44rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; background: rgba(255,59,59,0.18); border: 1px solid rgba(255,59,59,0.45); color: #ff3b3b; }
     .sit-count { margin-left: auto; font-family: var(--font-head); font-size: 0.46rem; color: var(--text-muted); letter-spacing: 0.06em; }
 
-    /* Layer filter bar */
     .layer-filters { display: flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.75rem; flex-shrink: 0; background: rgba(9,9,14,0.92); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .layer-filters::-webkit-scrollbar { display: none; }
-    .layer-btn { flex-shrink: 0; }
     .layer-btn { display: flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.6rem; border-radius: 20px; flex-shrink: 0; font-family: var(--font-head); font-size: 0.46rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.18s; border: 1px solid var(--border); background: var(--bg-3); color: var(--text-dim); white-space: nowrap; }
     .layer-btn.active { color: #fff; }
-    .layer-btn[data-layer="all"].active      { border-color:rgba(210,215,235,0.5); background:rgba(210,215,235,0.1); color:var(--text); }
+    .layer-btn[data-layer="all"].active       { border-color:rgba(210,215,235,0.5); background:rgba(210,215,235,0.1); color:var(--text); }
     .layer-btn[data-layer="conflicts"].active { border-color:rgba(255,59,59,0.6); background:rgba(255,59,59,0.14); color:#ff3b3b; }
     .layer-btn[data-layer="hotspots"].active  { border-color:rgba(255,149,0,0.6); background:rgba(255,149,0,0.14); color:#ff9500; }
     .layer-btn[data-layer="markets"].active   { border-color:rgba(245,200,66,0.6); background:rgba(245,200,66,0.11); color:var(--gold); }
@@ -101,8 +98,6 @@
 
     /* ── Leaflet map ── */
     #world-map { flex: 1; width: 100%; min-height: 200px; }
-    /* Invert light CartoDB tiles → dark charcoal land + navy blue ocean.
-       hue-rotate(180deg) converts the inverted orange ocean back to deep blue. */
     .leaflet-container { background: #0d2b52; }
     .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(1.05) saturate(1.15); }
     .leaflet-control-zoom a { background: var(--bg-4) !important; border-color: var(--border) !important; color: var(--text-dim) !important; }
@@ -113,14 +108,14 @@
     .leaflet-popup-tip { background: rgba(10,10,18,0.97); }
     .leaflet-popup-close-button { color: rgba(120,130,160,0.8) !important; right: 6px !important; top: 6px !important; }
     .leaflet-popup-close-button:hover { color: var(--teal) !important; }
-    .map-popup { font-family: var(--font-head); color: var(--text); padding: 0.6rem 0.8rem; min-width: 150px; max-width: 220px; }
+    .map-popup { font-family: var(--font-head); color: var(--text); padding: 0.6rem 0.8rem; min-width: 150px; max-width: 240px; }
     .mp-title  { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 0.15rem; }
     .mp-region { font-size: 0.46rem; color: var(--text-muted); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.3rem; }
     .mp-desc   { font-size: 0.57rem; color: var(--text-dim); line-height: 1.5; font-family: var(--font-body); margin-bottom: 0.35rem; }
     .mp-row    { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
     .mp-badge  { padding: 0.12rem 0.42rem; border-radius: 3px; font-size: 0.42rem; font-weight: 700; letter-spacing: 0.1em; }
     .mp-extra  { font-size: 0.48rem; color: var(--text-muted); }
-    /* severity colours */
+
     .b-critical   { background:rgba(255,59,59,0.2);  color:#ff3b3b; border:1px solid rgba(255,59,59,0.4); }
     .b-high       { background:rgba(255,149,0,0.2);  color:#ff9500; border:1px solid rgba(255,149,0,0.4); }
     .b-moderate   { background:rgba(245,200,66,0.2); color:var(--gold); border:1px solid rgba(245,200,66,0.4); }
@@ -150,12 +145,12 @@
     @keyframes cyberFlicker  { 0%,89%,91%,94%,100%{opacity:1} 90%{opacity:0.15} 92%{opacity:0.8} 93%{opacity:0.1} 95%{opacity:1} }
     @keyframes sanctionPulse { 0%,100%{box-shadow:0 0 4px rgba(255,45,85,0.5)} 50%{box-shadow:0 0 12px rgba(255,45,85,0.9),0 0 22px rgba(255,45,85,0.3)} }
     @keyframes intelPing     { 0%{transform:scale(0.9);opacity:1} 100%{transform:scale(2.6);opacity:0} }
+    @keyframes metalShimmer  { 0%,100%{box-shadow:0 0 5px rgba(255,215,0,0.5)} 50%{box-shadow:0 0 14px rgba(255,215,0,0.95),0 0 28px rgba(255,215,0,0.35)} }
 
     .m-conflict  { width:11px; height:11px; border-radius:50%; position:relative; }
     .m-conflict::after { content:''; position:absolute; inset:-5px; border-radius:50%; border:1.5px solid var(--mc,#ff3b3b); opacity:0.6; animation:conflictPulse 2.3s ease-out infinite; }
     .m-hotspot   { width:10px; height:10px; border-radius:50%; position:relative; }
     .m-hotspot::after  { content:''; position:absolute; inset:-4px; border-radius:50%; border:1px solid var(--mc,#ff9500); opacity:0.5; animation:conflictPulse 3s ease-out infinite; }
-    .m-market    { width:10px; height:10px; transform:rotate(45deg); position:relative; }
     .m-energy    { width:13px; height:13px; border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:8px; line-height:1; }
     .m-nuclear   { width:14px; height:14px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; animation:nuclearGlow 2.8s ease-in-out infinite; }
     .m-quake     { border-radius:50%; position:relative; animation:quakePulse 4s ease-in-out infinite; }
@@ -165,7 +160,6 @@
     .m-intel     { width:13px; height:13px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px; position:relative; }
     .m-intel::after { content:''; position:absolute; inset:-5px; border-radius:50%; border:1px solid var(--mc,#e040fb); opacity:0.55; animation:intelPing 2.6s ease-out infinite; }
     .m-shipping  { width:13px; height:13px; border-radius:2px; display:flex; align-items:center; justify-content:center; font-size:8px; }
-    @keyframes metalShimmer { 0%,100%{box-shadow:0 0 5px rgba(255,215,0,0.5)} 50%{box-shadow:0 0 14px rgba(255,215,0,0.95),0 0 28px rgba(255,215,0,0.35)} }
     .m-metals    { width:14px; height:14px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; animation:metalShimmer 3.5s ease-in-out infinite; }
 
     /* ── Intel stats bar ── */
@@ -178,7 +172,6 @@
     .stat-block.s-hotspots  .stat-num { color:#ff9500; }
     .stat-block.s-quakes    .stat-num { color:#a064ff; }
     .stat-block.s-energy    .stat-num { color:#ffb332; }
-    .stat-block.s-nuclear   .stat-num { color:var(--teal); }
     .stat-block.s-cyber     .stat-num { color:#39ff14; }
     .stat-block.s-sanctions .stat-num { color:#ff2d55; }
     .stat-block.s-shipping  .stat-num { color:#4fc3f7; }
@@ -195,8 +188,6 @@
     .feed-tab-btn.active { color:var(--text); border-bottom-color:var(--teal); background:var(--teal-glow2); }
     .feed-tab-btn:hover:not(.active) { color:var(--text-dim); background:var(--bg-3); }
     .feed-list { flex:1; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
-    .feed-list::-webkit-scrollbar { width:3px; }
-    .feed-list::-webkit-scrollbar-thumb { background:var(--border); }
     .feed-item { display:flex; align-items:flex-start; gap:0.55rem; padding:0.45rem 0.7rem; border-bottom:1px solid var(--border); cursor:pointer; transition:background 0.14s; }
     .feed-item:hover { background:var(--bg-3); }
     .feed-icon { flex-shrink:0; width:8px; height:8px; border-radius:50%; margin-top:0.25rem; }
@@ -208,13 +199,9 @@
     .fi-badge  { padding:0.1rem 0.38rem; border-radius:3px; font-family:var(--font-head); font-size:0.4rem; font-weight:700; letter-spacing:0.1em; }
 
     /* ════════════════
-       MARKETS PANEL — Bloomberg Terminal
+       MARKETS PANEL
     ════════════════ */
-    #panel-markets { overflow-y:auto; flex:1; scrollbar-width:thin; scrollbar-color:var(--border) transparent; background:var(--bg-1); }
-    #panel-markets::-webkit-scrollbar { width:4px; }
-    #panel-markets::-webkit-scrollbar-thumb { background:var(--border); }
-
-    /* Metals / key data bar */
+    #panel-markets { overflow-y:auto; flex:1; background:var(--bg-1); }
     .metals-bar { display:flex; align-items:stretch; background:rgba(6,6,12,0.98); border-bottom:1px solid rgba(255,215,0,0.2); flex-shrink:0; overflow-x:auto; scrollbar-width:none; }
     .metals-bar::-webkit-scrollbar { display:none; }
     .mb-item { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0.45rem 1rem; border-right:1px solid var(--border); gap:0.07rem; min-width:80px; flex-shrink:0; }
@@ -222,13 +209,9 @@
     .mb-price { font-family:var(--font-head); font-size:0.72rem; font-weight:800; }
     .mb-chg   { font-family:var(--font-head); font-size:0.42rem; font-weight:600; }
     .mb-chg.up { color:var(--green); } .mb-chg.down { color:var(--red); } .mb-chg.flat { color:var(--text-muted); }
-    .mb-item.gold  .mb-price { color:#ffd700; }
-    .mb-item.silver .mb-price { color:#c0c0c0; }
-    .mb-item.vix   .mb-price { color:#ff9500; }
-    .mb-item.dxy   .mb-price { color:var(--teal); }
-    .mb-item.yield .mb-price { color:#a0c8ff; }
+    .mb-item.gold .mb-price { color:#ffd700; } .mb-item.silver .mb-price { color:#c0c0c0; }
+    .mb-item.vix .mb-price { color:#ff9500; } .mb-item.dxy .mb-price { color:var(--teal); } .mb-item.yield .mb-price { color:#a0c8ff; }
 
-    /* Terminal grid */
     .term-grid { display:grid; grid-template-columns:1fr 1fr 1fr; border-bottom:1px solid var(--border); }
     .term-grid.two-col { grid-template-columns:1fr 1fr; }
     .term-panel { border-right:1px solid var(--border); border-bottom:1px solid var(--border); padding:0.8rem 0.9rem; min-width:0; }
@@ -236,9 +219,7 @@
     .term-panel.full-w { grid-column:1/-1; border-right:none; }
     .tp-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.6rem; }
     .tp-title { font-family:var(--font-head); font-size:0.5rem; font-weight:700; letter-spacing:0.18em; color:var(--text-dim); text-transform:uppercase; }
-    .tp-sub { font-family:var(--font-head); font-size:0.38rem; color:var(--text-muted); letter-spacing:0.06em; }
 
-    /* Market Sessions */
     .sessions-list { display:flex; flex-direction:column; gap:0.38rem; }
     .session-row { display:flex; align-items:center; gap:0.5rem; }
     .sess-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
@@ -250,8 +231,7 @@
     .sess-open { color:var(--green); } .sess-closed { color:var(--text-muted); }
     .utc-clock { font-family:var(--font-head); font-size:1.1rem; font-weight:800; color:var(--teal); text-align:center; margin-bottom:0.5rem; letter-spacing:0.08em; }
 
-    /* Fear & Greed */
-    .fg-meter { position:relative; height:8px; border-radius:6px; background:linear-gradient(90deg,#ff3b3b 0%,#ff9500 25%,#f5c842 50%,#00e676 75%,#00d4ff 100%); margin:0.4rem 0 0.25rem; overflow:visible; }
+    .fg-meter { position:relative; height:8px; border-radius:6px; background:linear-gradient(90deg,#ff3b3b 0%,#ff9500 25%,#f5c842 50%,#00e676 75%,#00d4ff 100%); margin:0.4rem 0 0.25rem; }
     .fg-needle { position:absolute; top:-4px; width:3px; height:16px; background:white; border-radius:2px; transform:translateX(-50%); box-shadow:0 0 8px rgba(255,255,255,0.6); transition:left 1s ease; }
     .fg-labels { display:flex; justify-content:space-between; margin-top:0.28rem; }
     .fg-label  { font-family:var(--font-head); font-size:0.38rem; color:var(--text-muted); }
@@ -259,7 +239,6 @@
     .fg-number { font-family:var(--font-head); font-size:1.6rem; font-weight:800; color:var(--text); }
     .fg-text   { font-family:var(--font-head); font-size:0.5rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; margin-top:0.05rem; }
 
-    /* Crypto command */
     .crypto-row { display:flex; align-items:center; justify-content:space-between; padding:0.3rem 0; border-bottom:1px solid var(--border); }
     .crypto-row:last-child { border-bottom:none; }
     .crypto-left { display:flex; align-items:center; gap:0.4rem; }
@@ -275,7 +254,6 @@
     .cd-label { font-family:var(--font-head); font-size:0.38rem; color:var(--text-muted); letter-spacing:0.1em; text-transform:uppercase; }
     .cd-value { font-family:var(--font-head); font-size:0.55rem; font-weight:700; color:var(--teal); margin-top:0.08rem; }
 
-    /* FX Command */
     .fx-pairs-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.3rem; }
     .fx-pair-card { background:var(--bg-3); border:1px solid var(--border); border-radius:5px; padding:0.32rem 0.45rem; }
     .fxc-pair  { font-family:var(--font-head); font-size:0.4rem; color:var(--text-muted); letter-spacing:0.1em; }
@@ -283,7 +261,6 @@
     .fxc-chg   { font-family:var(--font-head); font-size:0.4rem; font-weight:600; }
     .fxc-chg.up { color:var(--green); } .fxc-chg.down { color:var(--red); } .fxc-chg.flat { color:var(--text-muted); }
 
-    /* Commodities */
     .commod-list { display:flex; flex-direction:column; gap:0.3rem; }
     .commod-row { display:flex; align-items:center; justify-content:space-between; padding:0.28rem 0; border-bottom:1px solid var(--border); }
     .commod-row:last-child { border-bottom:none; }
@@ -294,15 +271,12 @@
     .commod-chg   { font-family:var(--font-head); font-size:0.42rem; font-weight:600; }
     .commod-chg.up { color:var(--green); } .commod-chg.down { color:var(--red); }
 
-    /* S&P Sectors */
     .sp-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; }
-    .sp-cell { padding:0.28rem 0.12rem; border-radius:4px; text-align:center; transition:filter 0.2s; cursor:default; }
-    .sp-cell:hover { filter:brightness(1.2); }
+    .sp-cell { padding:0.28rem 0.12rem; border-radius:4px; text-align:center; }
     .sp-name { font-family:var(--font-head); font-size:0.38rem; color:rgba(255,255,255,0.8); }
     .sp-pct  { font-family:var(--font-head); font-size:0.5rem; font-weight:700; color:white; margin-top:0.08rem; }
 
-    /* Bond Yields */
-    .yields-list { display:flex; flex-direction:column; gap:0; }
+    .yields-list { display:flex; flex-direction:column; }
     .yield-row { display:flex; align-items:center; justify-content:space-between; padding:0.3rem 0; border-bottom:1px solid var(--border); }
     .yield-row:last-child { border-bottom:none; }
     .yield-name { font-family:var(--font-head); font-size:0.52rem; font-weight:700; color:var(--text); }
@@ -310,13 +284,11 @@
     .yield-right { text-align:right; }
     .yield-val  { font-family:var(--font-head); font-size:0.64rem; font-weight:800; color:#a0c8ff; }
     .yield-chg  { font-family:var(--font-head); font-size:0.42rem; font-weight:600; }
-    .yield-chg.up { color:var(--red); } .yield-chg.down { color:var(--green); } /* inverted: higher yield = tighter, worse for bonds */
+    .yield-chg.up { color:var(--red); } .yield-chg.down { color:var(--green); }
 
-    /* Global Indices table */
     .mkt-table { width:100%; border-collapse:collapse; }
     .mkt-table th { font-family:var(--font-head); font-size:0.46rem; font-weight:700; letter-spacing:0.1em; color:var(--text-dim); text-align:left; padding:0.4rem 0.6rem; border-bottom:1px solid var(--border); text-transform:uppercase; }
     .mkt-table td { padding:0.42rem 0.6rem; border-bottom:1px solid var(--border); }
-    .mkt-table tr:hover td { background:var(--bg-3); }
     .mkt-name    { font-family:var(--font-head); font-size:0.56rem; font-weight:700; color:var(--text); }
     .mkt-country { font-size:0.5rem; color:var(--text-dim); margin-top:0.06rem; }
     .mkt-price   { font-family:var(--font-head); font-weight:700; font-size:0.6rem; color:var(--text); }
@@ -327,7 +299,67 @@
     .sb-closed{ background:rgba(120,130,160,0.12); color:var(--text-muted); border:1px solid var(--border); }
 
     /* ════════════════
-       INTEL FEED PANEL — GDELT-powered
+       WORLD MONITOR INTEL PANEL (NEW)
+    ════════════════ */
+    #panel-intel { overflow-y:auto; flex:1; background:var(--bg-1); padding:0.75rem; }
+    .wm-grid { display:grid; grid-template-columns:1.05fr 1fr; gap:0.75rem; margin-bottom:0.75rem; }
+    .wm-card { background:rgba(10,11,18,0.95); border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+    .wm-card-head { display:flex; align-items:center; justify-content:space-between; padding:0.55rem 0.8rem; border-bottom:1px solid var(--border); background:rgba(6,6,12,0.8); }
+    .wm-card-title { font-family:var(--font-head); font-size:0.52rem; font-weight:800; letter-spacing:0.18em; color:var(--text-dim); text-transform:uppercase; }
+    .wm-pill { font-family:var(--font-head); font-size:0.38rem; font-weight:700; letter-spacing:0.1em; padding:0.12rem 0.42rem; border-radius:3px; border:1px solid rgba(0,230,118,0.35); background:rgba(0,230,118,0.12); color:#00e676; text-transform:uppercase; }
+    .wm-pill.warn { border-color:rgba(255,149,0,0.4); background:rgba(255,149,0,0.12); color:#ff9500; }
+    .wm-pill.crit { border-color:rgba(255,59,59,0.45); background:rgba(255,59,59,0.15); color:#ff3b3b; }
+    .wm-card-body { padding:0.75rem 0.85rem; }
+
+    /* Strategic Risk Gauge */
+    .risk-gauge-wrap { display:flex; align-items:center; gap:1.25rem; }
+    .risk-ring {
+      width:96px; height:96px; border-radius:50%; flex-shrink:0;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      background:conic-gradient(#ff9500 0% 68%, rgba(255,255,255,0.08) 68% 100%);
+      position:relative;
+    }
+    .risk-ring::before { content:''; position:absolute; inset:9px; border-radius:50%; background:rgba(10,11,18,0.98); }
+    .risk-ring-val { position:relative; z-index:1; font-family:var(--font-head); font-size:1.45rem; font-weight:800; color:#ff9500; line-height:1; }
+    .risk-ring-lbl { position:relative; z-index:1; font-family:var(--font-head); font-size:0.38rem; letter-spacing:0.15em; color:var(--text-muted); margin-top:0.15rem; }
+    .risk-meta-list { flex:1; display:flex; flex-direction:column; gap:0.35rem; }
+    .risk-meta-row { display:flex; justify-content:space-between; font-size:0.56rem; color:var(--text-dim); border-bottom:1px solid var(--border); padding-bottom:0.2rem; }
+    .risk-meta-row strong { font-family:var(--font-head); color:var(--text); }
+
+    /* World Brief */
+    .brief-text { font-size:0.66rem; line-height:1.58; color:var(--text); font-family:var(--font-body); }
+    .brief-cite { color:var(--teal); font-family:var(--font-head); font-size:0.48rem; }
+
+    /* Supply Chain / Chokepoints */
+    .choke-item { padding:0.55rem 0; border-bottom:1px solid var(--border); }
+    .choke-item:last-child { border-bottom:none; padding-bottom:0; }
+    .choke-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.2rem; }
+    .choke-name { font-family:var(--font-head); font-size:0.62rem; font-weight:800; color:var(--text); }
+    .choke-score { font-family:var(--font-head); font-size:0.54rem; font-weight:800; color:#ff3b3b; }
+    .choke-sub { font-size:0.54rem; color:var(--text-dim); line-height:1.45; }
+    .choke-tags { display:flex; gap:0.35rem; margin-top:0.3rem; flex-wrap:wrap; }
+
+    /* Country Instability */
+    .ci-row { padding:0.5rem 0; border-bottom:1px solid var(--border); cursor:pointer; }
+    .ci-row:hover { background:rgba(255,255,255,0.02); }
+    .ci-row:last-child { border-bottom:none; }
+    .ci-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem; }
+    .ci-country { font-family:var(--font-head); font-size:0.62rem; font-weight:700; color:var(--text); }
+    .ci-score { font-family:var(--font-head); font-size:0.64rem; font-weight:800; color:#ff9500; }
+    .ci-bar { height:4px; background:rgba(255,255,255,0.08); border-radius:2px; overflow:hidden; margin-bottom:0.25rem; }
+    .ci-bar-fill { height:100%; border-radius:2px; }
+    .ci-breakdown { font-family:var(--font-head); font-size:0.42rem; color:var(--text-muted); letter-spacing:0.08em; }
+
+    /* Energy Complex */
+    .energy-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.55rem; margin-bottom:0.65rem; }
+    .energy-kpi { background:var(--bg-3); border:1px solid var(--border); border-radius:6px; padding:0.55rem 0.65rem; }
+    .ek-lbl { font-family:var(--font-head); font-size:0.4rem; letter-spacing:0.12em; color:var(--text-muted); text-transform:uppercase; }
+    .ek-val { font-family:var(--font-head); font-size:0.95rem; font-weight:800; color:var(--text); margin:0.15rem 0; }
+    .ek-sub { font-family:var(--font-head); font-size:0.42rem; }
+    .ek-sub.up { color:var(--green); } .ek-sub.down { color:var(--red); }
+
+    /* ════════════════
+       INTEL FEED PANEL
     ════════════════ */
     #panel-news { overflow:hidden; background:var(--bg-1); }
     .intel-feed-header { display:flex; align-items:center; justify-content:space-between; padding:0.55rem 1rem; background:rgba(6,6,12,0.98); border-bottom:1px solid var(--border-hi); flex-shrink:0; }
@@ -340,21 +372,17 @@
     .intel-feed-tabs::-webkit-scrollbar { display:none; }
     .if-tab { padding:0.42rem 1rem; flex-shrink:0; font-family:var(--font-head); font-size:0.46rem; font-weight:600; letter-spacing:0.1em; color:var(--text-muted); text-transform:uppercase; cursor:pointer; border-bottom:2px solid transparent; transition:all 0.18s; border-right:1px solid var(--border); }
     .if-tab.active { color:var(--text); border-bottom-color:var(--teal); background:var(--teal-glow2); }
-    .if-tab:hover:not(.active) { color:var(--text-dim); background:var(--bg-3); }
-    .intel-feed-body { flex:1; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
-    .intel-feed-body::-webkit-scrollbar { width:4px; }
-    .intel-feed-body::-webkit-scrollbar-thumb { background:var(--border); }
+    .intel-feed-body { flex:1; overflow-y:auto; }
     .news-loading { padding:2rem; text-align:center; font-family:var(--font-head); font-size:0.55rem; color:var(--text-muted); letter-spacing:0.12em; }
-    @keyframes feedPulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
-    .news-loading span { animation:feedPulse 1.4s ease-in-out infinite; }
     .news-card { display:flex; gap:0.7rem; padding:0.65rem 1rem; border-bottom:1px solid var(--border); cursor:pointer; transition:background 0.14s; text-decoration:none; }
     .news-card:hover { background:var(--bg-3); }
     .news-card-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; margin-top:0.28rem; }
     .news-card-body { flex:1; min-width:0; }
     .news-headline { font-size:0.68rem; font-weight:600; color:var(--text); line-height:1.45; margin-bottom:0.22rem; }
-    .news-meta-row { display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; }
+    .news-meta-row { display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap; }
     .news-domain { font-family:var(--font-head); font-size:0.42rem; color:var(--text-muted); letter-spacing:0.06em; }
     .news-time   { font-family:var(--font-head); font-size:0.42rem; color:var(--text-muted); }
+    .news-cred   { padding:0.07rem 0.35rem; border-radius:3px; font-family:var(--font-head); font-size:0.38rem; font-weight:700; background:rgba(0,230,118,0.12); color:#00e676; border:1px solid rgba(0,230,118,0.3); }
     .news-tag    { padding:0.08rem 0.38rem; border-radius:3px; font-family:var(--font-head); font-size:0.38rem; font-weight:700; letter-spacing:0.08em; }
     .nt-geo  { background:rgba(255,59,59,0.15); color:#ff5c5c; border:1px solid rgba(255,59,59,0.3); }
     .nt-mkts { background:rgba(245,200,66,0.15); color:var(--gold); border:1px solid rgba(245,200,66,0.3); }
@@ -367,28 +395,18 @@
     .sent-neu { background:rgba(120,130,160,0.12); color:var(--text-muted); border:1px solid var(--border); }
     .news-error { padding:2rem; text-align:center; font-family:var(--font-head); font-size:0.5rem; color:var(--text-muted); }
 
-    /* ══ Responsive ══ */
-    @media (max-width:1100px) { .wt-sidebar-left { width:160px; } }
-    @media (max-width:900px)  { .markets-grid { grid-template-columns:1fr; } .intel-panel:nth-child(2n) { border-right:none; } .intel-panel.full-w { border-right:none; } }
-
+    @media (max-width:1100px) { .wt-sidebar-left { width:160px; } .wm-grid { grid-template-columns:1fr; } }
     @media (max-width:768px) {
       body { overflow-y:auto; overflow-x:hidden; }
       .wt-layout { flex-direction:column; height:auto; min-height:calc(100vh - var(--nav-h) - env(safe-area-inset-top,0px)); }
-      .wt-sidebar-left { width:100%; flex-direction:row; align-items:center; flex-shrink:0; height:42px; border-right:none; border-bottom:1px solid var(--border-hi); overflow:hidden; padding:0 0.5rem; }
-      .wt-sidebar-title { padding:0 0.75rem 0 0.25rem; border-bottom:none; font-size:0.5rem; letter-spacing:0.18em; flex-shrink:0; border-right:1px solid var(--border); }
+      .wt-sidebar-left { width:100%; flex-direction:row; align-items:center; flex-shrink:0; height:42px; border-right:none; border-bottom:1px solid var(--border-hi); padding:0 0.5rem; }
+      .wt-sidebar-title { padding:0 0.75rem 0 0.25rem; border-bottom:none; font-size:0.5rem; border-right:1px solid var(--border); }
       .wt-sidebar-title::before { display:none; }
-      .wt-back-btn { padding:0 0.75rem; border-bottom:none; font-size:0.5rem; flex-shrink:0; height:100%; border-right:1px solid var(--border); }
+      .wt-back-btn { padding:0 0.75rem; border-bottom:none; font-size:0.5rem; height:100%; border-right:1px solid var(--border); }
       .wt-nav-section { display:none; }
-      .wt-online-count { border-top:none; padding:0 0.75rem; font-size:0.46rem; margin-left:auto; flex-shrink:0; }
-      .wt-main { flex:none; width:100%; overflow:visible; }
-      #world-map { width:100%; height:72vw; min-height:300px; max-height:480px; flex:none; }
-      .feed-section { flex:0 0 150px; }
-      .map-toolbar { overflow-x:auto; scrollbar-width:none; }
-      .map-toolbar::-webkit-scrollbar { display:none; }
-      .map-tab { padding:0.5rem 0.75rem; font-size:0.5rem; flex-shrink:0; }
-      .intel-stats { height:32px; }
-      .stat-num { font-size:0.68rem; }
-      .stat-lbl { font-size:0.33rem; }
+      .wt-online-count { border-top:none; padding:0 0.75rem; font-size:0.46rem; margin-left:auto; }
+      #world-map { height:72vw; min-height:300px; max-height:480px; flex:none; }
+      .term-grid, .term-grid.two-col { grid-template-columns:1fr; }
       .sit-count { display:none; }
     }
   </style>
@@ -399,7 +417,6 @@
 <div class="grid-overlay"></div>
 <div class="scanlines"></div>
 
-<!-- ══════════════ NAVBAR ══════════════ -->
 <nav class="arcane-nav">
   <div class="nav-inner">
     <a class="nav-left" href="dashboard.html">
@@ -409,9 +426,7 @@
     <div class="nav-sep"></div>
     <div class="nav-center">
       <a href="arcane-store.html" class="nav-store-btn">Store</a>
-      <div class="nav-ticker-wrap">
-        <div class="nav-ticker-track" id="nav-ticker-track"></div>
-      </div>
+      <div class="nav-ticker-wrap"><div class="nav-ticker-track" id="nav-ticker-track"></div></div>
     </div>
     <div class="nav-sep"></div>
     <div class="nav-right">
@@ -419,20 +434,14 @@
       <div class="nav-online" id="nav-online"></div>
       <button class="nav-btn" onclick="location.href='alerts.html'" style="position:relative">🔔</button>
       <a class="nav-btn" href="settings.html">⚙️</a>
-      <div class="nav-xp-block">
-        <span class="nav-xp-val" id="nav-xp">0</span>
-        <span class="nav-xp-label">XP</span>
-      </div>
+      <div class="nav-xp-block"><span class="nav-xp-val" id="nav-xp">0</span><span class="nav-xp-label">XP</span></div>
       <div class="nav-rank" id="nav-rank">INITIATE</div>
       <img class="nav-avatar" id="nav-avatar" src="arcane-icon-192.png" alt="Avatar"/>
     </div>
   </div>
 </nav>
 
-<!-- ══════════════ LAYOUT ══════════════ -->
 <div class="wt-layout">
-
-  <!-- LEFT SIDEBAR -->
   <aside class="wt-sidebar-left">
     <div class="wt-sidebar-title">Watch Tower</div>
     <a class="wt-back-btn" href="dashboard.html">← &nbsp;Dashboard</a>
@@ -447,18 +456,13 @@
         <div class="wt-nav-thumb-label">War Room</div>
       </a>
     </div>
-    <div class="wt-online-count">
-      <div class="online-dot"></div>
-      <span id="online-count">—</span> online
-    </div>
+    <div class="wt-online-count"><div class="online-dot"></div><span id="online-count">—</span> online</div>
   </aside>
 
-  <!-- MAIN -->
   <main class="wt-main">
-
-    <!-- Toolbar / Main Tabs -->
     <div class="map-toolbar">
       <div class="map-tab active" data-tab="map"     onclick="switchTab('map',this)">🗺 Map</div>
+      <div class="map-tab"        data-tab="intel"   onclick="switchTab('intel',this)">⬡ World Intel</div>
       <div class="map-tab"        data-tab="markets" onclick="switchTab('markets',this)">📊 Markets</div>
       <div class="map-tab"        data-tab="news"    onclick="switchTab('news',this)">📰 Intel Feed</div>
       <div class="map-toolbar-right">
@@ -468,226 +472,235 @@
 
     <!-- ── MAP PANEL ── -->
     <div class="main-panel active" id="panel-map">
-
-      <!-- Situation header -->
       <div class="sit-header">
         <span class="sit-title">⬡ Global Situation</span>
         <span class="sit-risk">⬤ Critical</span>
         <span class="badge-live" style="font-size:0.42rem;padding:0.15rem 0.5rem">LIVE</span>
         <span class="sit-count" id="sit-summary">18 Conflicts · 12 Hotspots · 9 Nuclear States</span>
       </div>
-
-      <!-- Layer filter buttons — click to toggle each layer on/off independently -->
       <div class="layer-filters">
-        <button class="layer-btn active" data-layer="all"       onclick="filterLayer('all',this)"       title="Toggle all layers"><span class="layer-dot" style="background:rgba(200,210,235,0.7)"></span>ALL</button>
-        <button class="layer-btn active" data-layer="conflicts" onclick="filterLayer('conflicts',this)" title="Active conflict zones"><span class="layer-dot" style="background:#ff3b3b"></span>CONFLICTS</button>
-        <button class="layer-btn active" data-layer="hotspots"  onclick="filterLayer('hotspots',this)"  title="Geopolitical flashpoints"><span class="layer-dot" style="background:#ff9500"></span>HOTSPOTS</button>
-        <button class="layer-btn active" data-layer="markets"   onclick="filterLayer('markets',this)"   title="Financial centres"><span class="layer-dot" style="background:#f5c842"></span>MARKETS</button>
-        <button class="layer-btn active" data-layer="energy"    onclick="filterLayer('energy',this)"    title="Energy chokepoints & fields"><span class="layer-dot" style="background:#ffb332"></span>ENERGY</button>
-        <button class="layer-btn active" data-layer="nuclear"   onclick="filterLayer('nuclear',this)"   title="Nuclear-armed states"><span class="layer-dot" style="background:#00d4ff"></span>NUCLEAR</button>
-        <button class="layer-btn active" data-layer="quakes"    onclick="filterLayer('quakes',this)"    title="Live earthquakes M4.5+"><span class="layer-dot" style="background:#a064ff"></span>QUAKES</button>
-        <button class="layer-btn active" data-layer="cyber"     onclick="filterLayer('cyber',this)"     title="State cyber operations & APT groups"><span class="layer-dot" style="background:#39ff14"></span>CYBER</button>
-        <button class="layer-btn active" data-layer="sanctions" onclick="filterLayer('sanctions',this)" title="Sanctioned states"><span class="layer-dot" style="background:#ff2d55"></span>SANCTIONS</button>
-        <button class="layer-btn active" data-layer="shipping"  onclick="filterLayer('shipping',this)"  title="Shipping lanes, canals & chokepoints"><span class="layer-dot" style="background:#4fc3f7"></span>SHIPPING</button>
-        <button class="layer-btn active" data-layer="intel"     onclick="filterLayer('intel',this)"     title="Intelligence agency HQs"><span class="layer-dot" style="background:#e040fb"></span>INTEL</button>
-        <button class="layer-btn active" data-layer="metals"    onclick="filterLayer('metals',this)"    title="Gold &amp; silver exchanges and mines"><span class="layer-dot" style="background:#ffd700"></span>METALS</button>
+        <button class="layer-btn active" data-layer="all"       onclick="filterLayer('all',this)"><span class="layer-dot" style="background:rgba(200,210,235,0.7)"></span>ALL</button>
+        <button class="layer-btn active" data-layer="conflicts" onclick="filterLayer('conflicts',this)"><span class="layer-dot" style="background:#ff3b3b"></span>CONFLICTS</button>
+        <button class="layer-btn active" data-layer="hotspots"  onclick="filterLayer('hotspots',this)"><span class="layer-dot" style="background:#ff9500"></span>HOTSPOTS</button>
+        <button class="layer-btn active" data-layer="markets"   onclick="filterLayer('markets',this)"><span class="layer-dot" style="background:#f5c842"></span>MARKETS</button>
+        <button class="layer-btn active" data-layer="energy"    onclick="filterLayer('energy',this)"><span class="layer-dot" style="background:#ffb332"></span>ENERGY</button>
+        <button class="layer-btn active" data-layer="nuclear"   onclick="filterLayer('nuclear',this)"><span class="layer-dot" style="background:#00d4ff"></span>NUCLEAR</button>
+        <button class="layer-btn active" data-layer="quakes"    onclick="filterLayer('quakes',this)"><span class="layer-dot" style="background:#a064ff"></span>QUAKES</button>
+        <button class="layer-btn active" data-layer="cyber"     onclick="filterLayer('cyber',this)"><span class="layer-dot" style="background:#39ff14"></span>CYBER</button>
+        <button class="layer-btn active" data-layer="sanctions" onclick="filterLayer('sanctions',this)"><span class="layer-dot" style="background:#ff2d55"></span>SANCTIONS</button>
+        <button class="layer-btn active" data-layer="shipping"  onclick="filterLayer('shipping',this)"><span class="layer-dot" style="background:#4fc3f7"></span>SHIPPING</button>
+        <button class="layer-btn active" data-layer="intel"     onclick="filterLayer('intel',this)"><span class="layer-dot" style="background:#e040fb"></span>INTEL</button>
+        <button class="layer-btn active" data-layer="metals"    onclick="filterLayer('metals',this)"><span class="layer-dot" style="background:#ffd700"></span>METALS</button>
       </div>
-
-      <!-- Leaflet map -->
       <div id="world-map"></div>
-
-      <!-- Stats bar -->
       <div class="intel-stats">
-        <div class="stat-block s-conflicts" title="Active conflict zones">
-          <span class="stat-num" id="stat-conflicts">18</span>
-          <span class="stat-lbl">Conflicts</span>
-        </div>
-        <div class="stat-block s-hotspots" title="Geopolitical flashpoints">
-          <span class="stat-num" id="stat-hotspots">12</span>
-          <span class="stat-lbl">Hotspots</span>
-        </div>
-        <div class="stat-block s-quakes" title="Live earthquakes M4.5+ / 30 days">
-          <span class="stat-num" id="stat-quakes">—</span>
-          <span class="stat-lbl">Quakes</span>
-        </div>
-        <div class="stat-block s-energy" title="Energy chokepoints & oil fields">
-          <span class="stat-num" id="stat-energy">10</span>
-          <span class="stat-lbl">Energy</span>
-        </div>
-        <div class="stat-block s-cyber" title="State APT groups & cyber operations">
-          <span class="stat-num" id="stat-cyber">10</span>
-          <span class="stat-lbl">Cyber</span>
-        </div>
-        <div class="stat-block s-sanctions" title="Sanctioned states">
-          <span class="stat-num" id="stat-sanctions">10</span>
-          <span class="stat-lbl">Sanctions</span>
-        </div>
-        <div class="stat-block s-shipping" title="Shipping chokepoints, canals & ports">
-          <span class="stat-num" id="stat-shipping">10</span>
-          <span class="stat-lbl">Shipping</span>
-        </div>
-        <div class="stat-block s-intel" title="Intelligence agency HQs">
-          <span class="stat-num" id="stat-intel">12</span>
-          <span class="stat-lbl">Intel HQs</span>
-        </div>
-        <div class="stat-block s-risk" title="Global risk assessment">
-          <span class="stat-lbl" style="margin-bottom:0.12rem">Global Risk</span>
-          <span class="risk-pill rp-critical">CRITICAL</span>
-        </div>
+        <div class="stat-block s-conflicts"><span class="stat-num" id="stat-conflicts">18</span><span class="stat-lbl">Conflicts</span></div>
+        <div class="stat-block s-hotspots"><span class="stat-num" id="stat-hotspots">12</span><span class="stat-lbl">Hotspots</span></div>
+        <div class="stat-block s-quakes"><span class="stat-num" id="stat-quakes">—</span><span class="stat-lbl">Quakes</span></div>
+        <div class="stat-block s-energy"><span class="stat-num" id="stat-energy">10</span><span class="stat-lbl">Energy</span></div>
+        <div class="stat-block s-cyber"><span class="stat-num" id="stat-cyber">10</span><span class="stat-lbl">Cyber</span></div>
+        <div class="stat-block s-sanctions"><span class="stat-num" id="stat-sanctions">10</span><span class="stat-lbl">Sanctions</span></div>
+        <div class="stat-block s-shipping"><span class="stat-num" id="stat-shipping">10</span><span class="stat-lbl">Shipping</span></div>
+        <div class="stat-block s-intel"><span class="stat-num" id="stat-intel">12</span><span class="stat-lbl">Intel HQs</span></div>
+        <div class="stat-block s-risk"><span class="stat-lbl" style="margin-bottom:0.12rem">Global Risk</span><span class="risk-pill rp-critical">CRITICAL</span></div>
       </div>
-
-      <!-- Feed section -->
       <div class="feed-section">
         <div class="feed-tabs-bar">
           <div class="feed-tab-btn active" data-feed="conflicts" onclick="switchFeed('conflicts',this)">⬤ CONFLICTS</div>
-          <div class="feed-tab-btn"        data-feed="hotspots"  onclick="switchFeed('hotspots',this)">⚡ HOTSPOTS</div>
-          <div class="feed-tab-btn"        data-feed="quakes"    onclick="switchFeed('quakes',this)">🌊 QUAKES</div>
-          <div class="feed-tab-btn"        data-feed="energy"    onclick="switchFeed('energy',this)">🛢 ENERGY</div>
-          <div class="feed-tab-btn"        data-feed="nuclear"   onclick="switchFeed('nuclear',this)">☢ NUCLEAR</div>
-          <div class="feed-tab-btn"        data-feed="cyber"     onclick="switchFeed('cyber',this)">⚡ CYBER</div>
-          <div class="feed-tab-btn"        data-feed="sanctions" onclick="switchFeed('sanctions',this)">🚫 SANCTIONS</div>
-          <div class="feed-tab-btn"        data-feed="intel"     onclick="switchFeed('intel',this)">👁 INTEL</div>
-          <div class="feed-tab-btn"        data-feed="shipping"  onclick="switchFeed('shipping',this)">⚓ SHIPPING</div>
-          <div class="feed-tab-btn"        data-feed="metals"    onclick="switchFeed('metals',this)">⬡ METALS</div>
+          <div class="feed-tab-btn" data-feed="hotspots"  onclick="switchFeed('hotspots',this)">⚡ HOTSPOTS</div>
+          <div class="feed-tab-btn" data-feed="quakes"    onclick="switchFeed('quakes',this)">🌊 QUAKES</div>
+          <div class="feed-tab-btn" data-feed="energy"    onclick="switchFeed('energy',this)">🛢 ENERGY</div>
+          <div class="feed-tab-btn" data-feed="nuclear"   onclick="switchFeed('nuclear',this)">☢ NUCLEAR</div>
+          <div class="feed-tab-btn" data-feed="cyber"     onclick="switchFeed('cyber',this)">⚡ CYBER</div>
+          <div class="feed-tab-btn" data-feed="sanctions" onclick="switchFeed('sanctions',this)">🚫 SANCTIONS</div>
+          <div class="feed-tab-btn" data-feed="intel"     onclick="switchFeed('intel',this)">👁 INTEL</div>
+          <div class="feed-tab-btn" data-feed="shipping"  onclick="switchFeed('shipping',this)">⚓ SHIPPING</div>
+          <div class="feed-tab-btn" data-feed="metals"    onclick="switchFeed('metals',this)">⬡ METALS</div>
         </div>
         <div class="feed-list" id="feed-list"></div>
       </div>
-    </div><!-- /panel-map -->
+    </div>
 
-    <!-- ── MARKETS PANEL ── -->
-    <div class="main-panel" id="panel-markets">
+    <!-- ── WORLD INTEL PANEL (World Monitor–style) ── -->
+    <div class="main-panel" id="panel-intel">
+      <div class="wm-grid">
+        <!-- Strategic Risk Overview -->
+        <div class="wm-card">
+          <div class="wm-card-head">
+            <span class="wm-card-title">⬡ Strategic Risk Overview</span>
+            <span class="wm-pill warn">HIGH · STABLE</span>
+          </div>
+          <div class="wm-card-body">
+            <div class="risk-gauge-wrap">
+              <div class="risk-ring" id="wm-risk-ring">
+                <span class="risk-ring-val" id="wm-risk-score">68</span>
+                <span class="risk-ring-lbl">HIGH</span>
+              </div>
+              <div class="risk-meta-list">
+                <div class="risk-meta-row"><span>Active Conflicts</span><strong>18 Zones</strong></div>
+                <div class="risk-meta-row"><span>Critical Chokepoints</span><strong style="color:#ff3b3b">2 Disrupted</strong></div>
+                <div class="risk-meta-row"><span>Live Quakes (M4.5+)</span><strong id="wm-quake-count">—</strong></div>
+                <div class="risk-meta-row"><span>Fear &amp; Greed</span><strong id="wm-fg-inline">—</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-      <!-- Live metals + key indicators bar -->
-      <div class="metals-bar">
-        <div class="mb-item gold">
-          <span class="mb-label">Gold (XAU)</span>
-          <span class="mb-price" id="mb-xau">—</span>
-          <span class="mb-chg flat" id="mb-xau-chg">—</span>
-        </div>
-        <div class="mb-item silver">
-          <span class="mb-label">Silver (XAG)</span>
-          <span class="mb-price" id="mb-xag">—</span>
-          <span class="mb-chg flat" id="mb-xag-chg">—</span>
-        </div>
-        <div class="mb-item" style="min-width:70px">
-          <span class="mb-label">Au/Ag Ratio</span>
-          <span class="mb-price" id="mb-ratio" style="color:#e0c040">—</span>
-          <span class="mb-chg flat" style="color:var(--text-muted);font-size:0.38rem">GOLD/SILVER</span>
-        </div>
-        <div class="mb-item dxy">
-          <span class="mb-label">DXY</span>
-          <span class="mb-price" id="mb-dxy">—</span>
-          <span class="mb-chg flat" id="mb-dxy-chg">—</span>
-        </div>
-        <div class="mb-item vix">
-          <span class="mb-label">VIX</span>
-          <span class="mb-price" id="mb-vix">—</span>
-          <span class="mb-chg flat" id="mb-vix-chg">—</span>
-        </div>
-        <div class="mb-item yield">
-          <span class="mb-label">US 10Y</span>
-          <span class="mb-price" id="mb-us10y">—</span>
-          <span class="mb-chg flat" id="mb-us10y-chg">—</span>
-        </div>
-        <div class="mb-item" style="min-width:70px">
-          <span class="mb-label">WTI Crude</span>
-          <span class="mb-price" id="mb-wti" style="color:#ff9500">—</span>
-          <span class="mb-chg flat" id="mb-wti-chg">—</span>
-        </div>
-        <div class="mb-item" style="min-width:70px">
-          <span class="mb-label">Brent Crude</span>
-          <span class="mb-price" id="mb-brent" style="color:#ffb332">—</span>
-          <span class="mb-chg flat" id="mb-brent-chg">—</span>
+        <!-- World Brief / AI Insights -->
+        <div class="wm-card">
+          <div class="wm-card-head">
+            <span class="wm-card-title">◈ World Brief</span>
+            <span class="wm-pill">AUTO</span>
+          </div>
+          <div class="wm-card-body">
+            <p class="brief-text" id="wm-world-brief">
+              Global shipping risk remains elevated with active disruptions across the Red Sea and Bab-el-Mandeb corridor forcing Cape of Good Hope diversions. Energy markets continue to price geopolitical supply premia around the Strait of Hormuz while safe-haven demand supports precious metals. <span class="brief-cite">[Map · Energy · Supply Chain]</span>
+            </p>
+          </div>
         </div>
       </div>
 
-      <!-- Row 1: Sessions · Crypto Command · Fear & Greed -->
+      <div class="wm-grid">
+        <!-- Supply Chain Chokepoints -->
+        <div class="wm-card">
+          <div class="wm-card-head">
+            <span class="wm-card-title">⚓ Supply Chain · Chokepoints</span>
+            <span class="wm-pill crit">ALERT</span>
+          </div>
+          <div class="wm-card-body" id="wm-chokepoints"></div>
+        </div>
+
+        <!-- Country Instability Index -->
+        <div class="wm-card">
+          <div class="wm-card-head">
+            <span class="wm-card-title">⚠ Country Instability</span>
+            <span class="wm-pill warn">SCORED</span>
+          </div>
+          <div class="wm-card-body" id="wm-instability"></div>
+        </div>
+      </div>
+
+      <!-- Energy Complex & Metals -->
+      <div class="wm-grid">
+        <div class="wm-card">
+          <div class="wm-card-head">
+            <span class="wm-card-title">🛢 Energy Complex</span>
+            <span class="wm-pill">LIVE / EST</span>
+          </div>
+          <div class="wm-card-body">
+            <div class="energy-grid">
+              <div class="energy-kpi">
+                <div class="ek-lbl">WTI Crude</div>
+                <div class="ek-val" id="wm-wti">—</div>
+                <div class="ek-sub" id="wm-wti-chg">Market quote</div>
+              </div>
+              <div class="energy-kpi">
+                <div class="ek-lbl">Brent Crude</div>
+                <div class="ek-val" id="wm-brent">—</div>
+                <div class="ek-sub" id="wm-brent-chg">Market quote</div>
+              </div>
+              <div class="energy-kpi">
+                <div class="ek-lbl">Natural Gas</div>
+                <div class="ek-val" id="wm-natgas">—</div>
+                <div class="ek-sub" id="wm-natgas-chg">Market quote</div>
+              </div>
+              <div class="energy-kpi">
+                <div class="ek-lbl">Hormuz Baseline</div>
+                <div class="ek-val">~21M bpd</div>
+                <div class="ek-sub down">Elevated threat</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wm-card">
+          <div class="wm-card-head">
+            <span class="wm-card-title">⬡ Metals &amp; Materials</span>
+            <span class="wm-pill">LIVE</span>
+          </div>
+          <div class="wm-card-body">
+            <div class="energy-grid">
+              <div class="energy-kpi">
+                <div class="ek-lbl">Gold (XAU)</div>
+                <div class="ek-val" id="wm-xau" style="color:#ffd700">—</div>
+                <div class="ek-sub" id="wm-xau-chg">—</div>
+              </div>
+              <div class="energy-kpi">
+                <div class="ek-lbl">Silver (XAG)</div>
+                <div class="ek-val" id="wm-xag" style="color:#c0c0c0">—</div>
+                <div class="ek-sub" id="wm-xag-chg">—</div>
+              </div>
+              <div class="energy-kpi">
+                <div class="ek-lbl">Copper</div>
+                <div class="ek-val" id="wm-copper">—</div>
+                <div class="ek-sub" id="wm-copper-chg">—</div>
+              </div>
+              <div class="energy-kpi">
+                <div class="ek-lbl">Au / Ag Ratio</div>
+                <div class="ek-val" id="wm-ratio" style="color:#e0c040">—</div>
+                <div class="ek-sub">Spot ratio</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MARKETS PANEL ── -->
+    <div class="main-panel" id="panel-markets">
+      <div class="metals-bar">
+        <div class="mb-item gold"><span class="mb-label">Gold (XAU)</span><span class="mb-price" id="mb-xau">—</span><span class="mb-chg flat" id="mb-xau-chg">—</span></div>
+        <div class="mb-item silver"><span class="mb-label">Silver (XAG)</span><span class="mb-price" id="mb-xag">—</span><span class="mb-chg flat" id="mb-xag-chg">—</span></div>
+        <div class="mb-item" style="min-width:70px"><span class="mb-label">Au/Ag Ratio</span><span class="mb-price" id="mb-ratio" style="color:#e0c040">—</span><span class="mb-chg flat" style="color:var(--text-muted);font-size:0.38rem">GOLD/SILVER</span></div>
+        <div class="mb-item dxy"><span class="mb-label">DXY</span><span class="mb-price" id="mb-dxy">—</span><span class="mb-chg flat" id="mb-dxy-chg">—</span></div>
+        <div class="mb-item vix"><span class="mb-label">VIX</span><span class="mb-price" id="mb-vix">—</span><span class="mb-chg flat" id="mb-vix-chg">—</span></div>
+        <div class="mb-item yield"><span class="mb-label">US 10Y</span><span class="mb-price" id="mb-us10y">—</span><span class="mb-chg flat" id="mb-us10y-chg">—</span></div>
+        <div class="mb-item" style="min-width:70px"><span class="mb-label">WTI Crude</span><span class="mb-price" id="mb-wti" style="color:#ff9500">—</span><span class="mb-chg flat" id="mb-wti-chg">—</span></div>
+        <div class="mb-item" style="min-width:70px"><span class="mb-label">Brent Crude</span><span class="mb-price" id="mb-brent" style="color:#ffb332">—</span><span class="mb-chg flat" id="mb-brent-chg">—</span></div>
+      </div>
+
       <div class="term-grid">
-        <!-- Market Sessions -->
         <div class="term-panel">
           <div class="tp-head"><span class="tp-title">⏱ Market Sessions</span><span class="badge-live">Live UTC</span></div>
           <div class="utc-clock" id="utc-clock">00:00:00</div>
           <div class="sessions-list" id="sessions-list"></div>
         </div>
-        <!-- Crypto Command -->
         <div class="term-panel">
           <div class="tp-head"><span class="tp-title">₿ Crypto Command</span><span class="badge-live">Live</span></div>
-          <div class="crypto-row">
-            <div class="crypto-left"><div class="crypto-logo">₿</div><div><div class="crypto-sym">BTC</div><div class="crypto-name">Bitcoin</div></div></div>
-            <div class="crypto-right"><div class="crypto-price" id="btc-price">—</div><div class="crypto-chg" id="btc-chg">—</div></div>
-          </div>
-          <div class="crypto-row">
-            <div class="crypto-left"><div class="crypto-logo">Ξ</div><div><div class="crypto-sym">ETH</div><div class="crypto-name">Ethereum</div></div></div>
-            <div class="crypto-right"><div class="crypto-price" id="eth-price">—</div><div class="crypto-chg" id="eth-chg">—</div></div>
-          </div>
-          <div class="crypto-row">
-            <div class="crypto-left"><div class="crypto-logo" style="font-size:0.45rem">SOL</div><div><div class="crypto-sym">SOL</div><div class="crypto-name">Solana</div></div></div>
-            <div class="crypto-right"><div class="crypto-price" id="sol-price">—</div><div class="crypto-chg" id="sol-chg">—</div></div>
-          </div>
+          <div class="crypto-row"><div class="crypto-left"><div class="crypto-logo">₿</div><div><div class="crypto-sym">BTC</div><div class="crypto-name">Bitcoin</div></div></div><div class="crypto-right"><div class="crypto-price" id="btc-price">—</div><div class="crypto-chg" id="btc-chg">—</div></div></div>
+          <div class="crypto-row"><div class="crypto-left"><div class="crypto-logo">Ξ</div><div><div class="crypto-sym">ETH</div><div class="crypto-name">Ethereum</div></div></div><div class="crypto-right"><div class="crypto-price" id="eth-price">—</div><div class="crypto-chg" id="eth-chg">—</div></div></div>
+          <div class="crypto-row"><div class="crypto-left"><div class="crypto-logo" style="font-size:0.45rem">SOL</div><div><div class="crypto-sym">SOL</div><div class="crypto-name">Solana</div></div></div><div class="crypto-right"><div class="crypto-price" id="sol-price">—</div><div class="crypto-chg" id="sol-chg">—</div></div></div>
           <div class="crypto-dom-row">
             <div class="crypto-dom-item"><div class="cd-label">Total MCap</div><div class="cd-value" id="cg-total-mcap">—</div></div>
             <div class="crypto-dom-item"><div class="cd-label">BTC Dom</div><div class="cd-value" id="cg-btc-dom">—</div></div>
             <div class="crypto-dom-item"><div class="cd-label">24h Vol</div><div class="cd-value" id="cg-total-vol">—</div></div>
           </div>
         </div>
-        <!-- Fear & Greed -->
         <div class="term-panel no-right">
           <div class="tp-head"><span class="tp-title">⚡ Fear &amp; Greed</span><span class="badge-live">Live</span></div>
-          <div class="fg-value">
-            <div class="fg-number" id="fg-number">—</div>
-            <div class="fg-text" id="fg-text" style="color:var(--text-dim)">Loading…</div>
-          </div>
-          <div class="fg-meter" style="margin-top:0.6rem">
-            <div class="fg-needle" id="fg-needle" style="left:50%"></div>
-          </div>
-          <div class="fg-labels">
-            <span class="fg-label" style="color:var(--red)">Fear</span>
-            <span class="fg-label">Neutral</span>
-            <span class="fg-label" style="color:var(--green)">Greed</span>
-          </div>
+          <div class="fg-value"><div class="fg-number" id="fg-number">—</div><div class="fg-text" id="fg-text" style="color:var(--text-dim)">Loading…</div></div>
+          <div class="fg-meter" style="margin-top:0.6rem"><div class="fg-needle" id="fg-needle" style="left:50%"></div></div>
+          <div class="fg-labels"><span class="fg-label" style="color:var(--red)">Fear</span><span class="fg-label">Neutral</span><span class="fg-label" style="color:var(--green)">Greed</span></div>
         </div>
       </div>
 
-      <!-- Row 2: FX Command · Commodities -->
       <div class="term-grid two-col">
-        <!-- FX Command -->
-        <div class="term-panel">
-          <div class="tp-head"><span class="tp-title">💱 FX Command</span><span class="badge-live">Live</span></div>
-          <div class="fx-pairs-grid" id="fx-pairs-grid"></div>
-        </div>
-        <!-- Commodities -->
-        <div class="term-panel no-right">
-          <div class="tp-head"><span class="tp-title">🛢 Commodities</span><span class="badge-tag">EST</span></div>
-          <div class="commod-list" id="commod-list"></div>
-        </div>
+        <div class="term-panel"><div class="tp-head"><span class="tp-title">💱 FX Command</span><span class="badge-live">Live</span></div><div class="fx-pairs-grid" id="fx-pairs-grid"></div></div>
+        <div class="term-panel no-right"><div class="tp-head"><span class="tp-title">🛢 Commodities</span><span class="badge-tag">EST</span></div><div class="commod-list" id="commod-list"></div></div>
       </div>
 
-      <!-- Row 3: S&P Sectors · Bond Yields -->
       <div class="term-grid two-col">
-        <!-- S&P Sectors -->
-        <div class="term-panel">
-          <div class="tp-head"><span class="tp-title">📊 S&amp;P Sectors</span><span class="badge-tag gold">EST</span></div>
-          <div class="sp-grid" id="sp-grid"></div>
-        </div>
-        <!-- Bond Yields -->
-        <div class="term-panel no-right">
-          <div class="tp-head"><span class="tp-title">📈 Bond Yields</span><span class="badge-tag">EST</span></div>
-          <div class="yields-list" id="yields-list"></div>
-        </div>
+        <div class="term-panel"><div class="tp-head"><span class="tp-title">📊 S&amp;P Sectors</span><span class="badge-tag gold">EST</span></div><div class="sp-grid" id="sp-grid"></div></div>
+        <div class="term-panel no-right"><div class="tp-head"><span class="tp-title">📈 Bond Yields</span><span class="badge-tag">EST</span></div><div class="yields-list" id="yields-list"></div></div>
       </div>
 
-      <!-- Row 4: Global Indices full width -->
       <div class="term-grid">
         <div class="term-panel full-w" style="border-bottom:none">
           <div class="tp-head"><span class="tp-title">🌍 Global Indices</span><span class="badge-tag">EST</span></div>
-          <table class="mkt-table">
-            <thead><tr><th>Market</th><th>Price</th><th>Change</th><th>Status</th></tr></thead>
-            <tbody id="markets-tbody"></tbody>
-          </table>
+          <table class="mkt-table"><thead><tr><th>Market</th><th>Price</th><th>Change</th><th>Status</th></tr></thead><tbody id="markets-tbody"></tbody></table>
         </div>
       </div>
-
-    </div><!-- /panel-markets -->
+    </div>
 
     <!-- ── INTEL FEED PANEL ── -->
     <div class="main-panel" id="panel-news">
@@ -706,11 +719,9 @@
         <div class="news-loading"><span>ACQUIRING INTEL SIGNAL…</span></div>
       </div>
     </div>
-
   </main>
-</div><!-- /wt-layout -->
+</div>
 
-<!-- ══════════════ SCRIPTS ══════════════ -->
 <script type="module">
   import { initializeApp }               from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
@@ -731,12 +742,10 @@
     try {
       const snap = await getDoc(doc(db,'Users',user.uid));
       const data = snap.exists() ? snap.data() : {};
-      // ── Subscription gate ─────────────────────────────────────────
       const ADMIN_UIDS = ['U4PvQ0dilBco97hgXp3Awl45JX92','liMx3vjGGrgAta12IlKclq3Xwvr2'];
       const isAdmin = ADMIN_UIDS.includes(user.uid);
       const isPaid  = data.isPaid === true || data.subscriptionStatus === 'active';
       if (!isAdmin && !isPaid) { location.href = 'arcane-store.html'; return; }
-      // ─────────────────────────────────────────────────────────────
       const xp = data.xp ?? 0;
       document.getElementById('nav-balance').textContent = `£${(data.balance??0).toFixed(2)}`;
       document.getElementById('nav-xp').textContent = xp.toLocaleString();
@@ -763,482 +772,293 @@
   window.addEventListener('resize',()=>{ resize(); initS(); });
 })();
 
-/* ══ Ticker — handled by arcane-prices.js ══ */
-
-/* ══════════════════════════════════════════════
-   DATA — Global Intelligence Layers
-══════════════════════════════════════════════ */
-
+/* ══ Data Layers ══ */
 const CONFLICTS = [
-  { name:'Ukraine',       region:'Eastern Europe',  lat:49.0, lng:31.0,   sev:'CRITICAL', desc:'Russia-Ukraine War — 3rd year of full-scale invasion' },
-  { name:'Gaza Strip',    region:'Middle East',     lat:31.4, lng:34.5,   sev:'CRITICAL', desc:'Israel-Hamas conflict — ongoing offensive operations' },
-  { name:'Sudan',         region:'North Africa',    lat:15.6, lng:32.5,   sev:'HIGH',     desc:'Civil war — SAF vs RSF, humanitarian catastrophe' },
-  { name:'DR Congo',      region:'Central Africa',  lat:-4.3, lng:21.8,   sev:'HIGH',     desc:'M23 rebel offensive, eastern provinces destabilised' },
-  { name:'Myanmar',       region:'SE Asia',         lat:19.7, lng:96.1,   sev:'HIGH',     desc:'Military junta vs resistance — civil war escalating' },
-  { name:'Yemen',         region:'Middle East',     lat:15.6, lng:48.5,   sev:'HIGH',     desc:'Houthi-Coalition conflict, ongoing drone & missile strikes' },
-  { name:'Somalia',       region:'East Africa',     lat:5.2,  lng:46.2,   sev:'HIGH',     desc:'Al-Shabaab insurgency — offensive operations continue' },
-  { name:'Syria',         region:'Middle East',     lat:35.0, lng:38.0,   sev:'HIGH',     desc:'Post-Assad reconstruction — factional violence ongoing' },
-  { name:'West Bank',     region:'Middle East',     lat:31.9, lng:35.2,   sev:'HIGH',     desc:'Israeli military operations — escalating settler violence' },
-  { name:'Burkina Faso',  region:'West Africa',     lat:12.4, lng:-1.6,   sev:'HIGH',     desc:'Jihadist control of northern regions — military junta' },
-  { name:'Nigeria',       region:'West Africa',     lat:9.1,  lng:8.7,    sev:'MODERATE', desc:'Boko Haram insurgency + communal violence in Middle Belt' },
-  { name:'Ethiopia',      region:'East Africa',     lat:9.1,  lng:40.5,   sev:'MODERATE', desc:'Amhara region conflict post-Tigray ceasefire' },
-  { name:'Mali',          region:'West Africa',     lat:17.6, lng:-4.0,   sev:'MODERATE', desc:'Jihadist insurgency — Wagner-backed military junta' },
-  { name:'Haiti',         region:'Caribbean',       lat:18.9, lng:-72.3,  sev:'MODERATE', desc:'Gang violence — state collapse, Kenya-led MSS deployed' },
-  { name:'Libya',         region:'North Africa',    lat:26.3, lng:17.2,   sev:'MODERATE', desc:'Factional conflict — rival governments in east and west' },
-  { name:'Mozambique',    region:'Southern Africa', lat:-15.0,lng:40.7,   sev:'MODERATE', desc:'Insurgency in Cabo Delgado — ISIS-affiliated group' },
-  { name:'Pakistan',      region:'South Asia',      lat:30.4, lng:69.3,   sev:'MODERATE', desc:'TTP insurgency in KPK — cross-border Afghanistan attacks' },
-  { name:'Iraq',          region:'Middle East',     lat:33.2, lng:43.7,   sev:'MODERATE', desc:'ISIS resurgence — Shia militia activity, Iranian influence' },
+  { name:'Ukraine', region:'Eastern Europe', lat:49.0, lng:31.0, sev:'CRITICAL', desc:'Russia-Ukraine War — active frontline & strike operations' },
+  { name:'Gaza Strip', region:'Middle East', lat:31.4, lng:34.5, sev:'CRITICAL', desc:'Israel-Hamas conflict — ongoing offensive operations' },
+  { name:'Sudan', region:'North Africa', lat:15.6, lng:32.5, sev:'HIGH', desc:'Civil war — SAF vs RSF, humanitarian crisis' },
+  { name:'DR Congo', region:'Central Africa', lat:-4.3, lng:21.8, sev:'HIGH', desc:'M23 rebel offensive, eastern provinces destabilised' },
+  { name:'Myanmar', region:'SE Asia', lat:19.7, lng:96.1, sev:'HIGH', desc:'Military junta vs resistance — civil war escalating' },
+  { name:'Yemen', region:'Middle East', lat:15.6, lng:48.5, sev:'HIGH', desc:'Houthi-Coalition conflict, drone & missile strikes' },
+  { name:'Somalia', region:'East Africa', lat:5.2, lng:46.2, sev:'HIGH', desc:'Al-Shabaab insurgency — offensive operations continue' },
+  { name:'Syria', region:'Middle East', lat:35.0, lng:38.0, sev:'HIGH', desc:'Post-Assad reconstruction — factional violence ongoing' },
+  { name:'West Bank', region:'Middle East', lat:31.9, lng:35.2, sev:'HIGH', desc:'Israeli military operations — escalating tensions' },
+  { name:'Burkina Faso', region:'West Africa', lat:12.4, lng:-1.6, sev:'HIGH', desc:'Jihadist control of northern regions' },
+  { name:'Nigeria', region:'West Africa', lat:9.1, lng:8.7, sev:'MODERATE', desc:'Boko Haram insurgency + Middle Belt violence' },
+  { name:'Ethiopia', region:'East Africa', lat:9.1, lng:40.5, sev:'MODERATE', desc:'Amhara region conflict post-Tigray ceasefire' },
+  { name:'Mali', region:'West Africa', lat:17.6, lng:-4.0, sev:'MODERATE', desc:'Jihadist insurgency — junta security operations' },
+  { name:'Haiti', region:'Caribbean', lat:18.9, lng:-72.3, sev:'MODERATE', desc:'Gang violence — state collapse, MSS deployed' },
+  { name:'Libya', region:'North Africa', lat:26.3, lng:17.2, sev:'MODERATE', desc:'Rival governments in east and west' },
+  { name:'Mozambique', region:'Southern Africa', lat:-15.0, lng:40.7, sev:'MODERATE', desc:'Cabo Delgado insurgency' },
+  { name:'Pakistan', region:'South Asia', lat:30.4, lng:69.3, sev:'MODERATE', desc:'TTP insurgency in KPK — cross-border attacks' },
+  { name:'Iraq', region:'Middle East', lat:33.2, lng:43.7, sev:'MODERATE', desc:'ISIS resurgence & militia activity' },
 ];
 
 const HOTSPOTS = [
-  { name:'Taiwan Strait',       region:'East Asia',       lat:24.5, lng:120.0, sev:'CRITICAL', desc:'PRC military exercises — invasion risk assessment elevated' },
-  { name:'South China Sea',     region:'SE Asia',         lat:14.0, lng:114.2, sev:'HIGH',     desc:'PRC territorial claims — Philippines, Vietnam confrontations' },
-  { name:'Red Sea',             region:'Middle East',     lat:17.0, lng:42.0,  sev:'HIGH',     desc:'Houthi attacks on commercial shipping — global supply impact' },
-  { name:'Iran',                region:'Middle East',     lat:32.4, lng:53.7,  sev:'HIGH',     desc:'Nuclear standoff — IAEA concerns, US/Israel tension elevated' },
-  { name:'North Korea',         region:'East Asia',       lat:40.3, lng:127.5, sev:'HIGH',     desc:'ICBM tests, troops deployed to Russia, nuclear escalation' },
-  { name:'Sahel Region',        region:'West Africa',     lat:15.0, lng:2.0,   sev:'HIGH',     desc:'Wagner/Africa Corps expansion — France expelled from 5 states' },
-  { name:'Kashmir',             region:'South Asia',      lat:34.1, lng:77.6,  sev:'MODERATE', desc:'India-Pakistan Line of Control — periodic military exchanges' },
-  { name:'Venezuela',           region:'S. America',      lat:8.0,  lng:-66.6, sev:'MODERATE', desc:'Maduro regime — disputed election, US sanctions, Guyana tension' },
-  { name:'Serbia / Kosovo',     region:'Balkans',         lat:43.2, lng:20.9,  sev:'MODERATE', desc:'Ongoing territorial dispute — NATO KFOR presence maintained' },
-  { name:'Armenia / Azerbaijan',region:'Caucasus',        lat:39.8, lng:47.4,  sev:'MODERATE', desc:'Post-Karabakh tensions — border demarcation disputes' },
-  { name:'Belarus Border',      region:'Eastern Europe',  lat:53.9, lng:27.6,  sev:'MODERATE', desc:'Migrant weaponisation — NATO Article 4 consultations ongoing' },
-  { name:'Niger Delta',         region:'West Africa',     lat:5.0,  lng:6.5,   sev:'MODERATE', desc:'Pipeline sabotage, oil theft, militant activity escalating' },
+  { name:'Taiwan Strait', region:'East Asia', lat:24.5, lng:120.0, sev:'CRITICAL', desc:'PRC military exercises — elevated risk assessment' },
+  { name:'South China Sea', region:'SE Asia', lat:14.0, lng:114.2, sev:'HIGH', desc:'Territorial claims — maritime confrontations' },
+  { name:'Red Sea', region:'Middle East', lat:17.0, lng:42.0, sev:'HIGH', desc:'Commercial shipping attacks — global supply impact' },
+  { name:'Iran', region:'Middle East', lat:32.4, lng:53.7, sev:'HIGH', desc:'Nuclear standoff — regional tension elevated' },
+  { name:'North Korea', region:'East Asia', lat:40.3, lng:127.5, sev:'HIGH', desc:'ICBM tests & nuclear escalation' },
+  { name:'Sahel Region', region:'West Africa', lat:15.0, lng:2.0, sev:'HIGH', desc:'Regional security realignment' },
+  { name:'Kashmir', region:'South Asia', lat:34.1, lng:77.6, sev:'MODERATE', desc:'Line of Control tensions' },
+  { name:'Venezuela', region:'S. America', lat:8.0, lng:-66.6, sev:'MODERATE', desc:'Sanctions & regional border tension' },
+  { name:'Serbia / Kosovo', region:'Balkans', lat:43.2, lng:20.9, sev:'MODERATE', desc:'Ongoing territorial dispute' },
+  { name:'Armenia / Azerbaijan', region:'Caucasus', lat:39.8, lng:47.4, sev:'MODERATE', desc:'Border demarcation disputes' },
+  { name:'Belarus Border', region:'Eastern Europe', lat:53.9, lng:27.6, sev:'MODERATE', desc:'NATO eastern flank monitoring' },
+  { name:'Niger Delta', region:'West Africa', lat:5.0, lng:6.5, sev:'MODERATE', desc:'Pipeline sabotage & oil theft risk' },
 ];
 
 const ENERGY = [
-  { name:'Strait of Hormuz',    region:'Persian Gulf', lat:26.6, lng:56.3,   type:'CHOKEPOINT', flow:'~21M bpd', desc:'World\'s busiest oil chokepoint — Iran closure threat' },
-  { name:'Straits of Malacca',  region:'SE Asia',      lat:2.5,  lng:101.5,  type:'CHOKEPOINT', flow:'~16M bpd', desc:'Critical LNG & oil corridor — piracy monitoring active' },
-  { name:'Bab-el-Mandeb',       region:'Red Sea',      lat:12.6, lng:43.4,   type:'CHOKEPOINT', flow:'~6M bpd',  desc:'DISRUPTED — Houthi attacks rerouting tankers via Cape' },
-  { name:'Saudi Arabia',        region:'Middle East',  lat:23.9, lng:45.1,   type:'FIELD',      flow:'~12M bpd', desc:'Ghawar — world\'s largest oil field, ARAMCO operations' },
-  { name:'Permian Basin',       region:'N. America',   lat:31.8, lng:-102.5, type:'FIELD',      flow:'~6M bpd',  desc:'US shale oil epicentre — record production levels 2024' },
-  { name:'West Siberia',        region:'Russia',       lat:61.0, lng:71.0,   type:'FIELD',      flow:'~6M bpd',  desc:'Largest Russian producing region — under sanctions pressure' },
-  { name:'North Sea',           region:'Europe',       lat:57.5, lng:2.5,    type:'FIELD',      flow:'~1.5M bpd',desc:'UK/Norway offshore production — depletion accelerating' },
-  { name:'Gulf of Mexico',      region:'N. America',   lat:26.0, lng:-89.5,  type:'FIELD',      flow:'~2M bpd',  desc:'US offshore production hub — hurricane season risk' },
-  { name:'Niger Delta',         region:'W. Africa',    lat:5.0,  lng:6.0,    type:'FIELD',      flow:'~1.8M bpd',desc:'Nigeria offshore — bunkering & militant sabotage impact' },
-  { name:'Kazakhstan',          region:'Central Asia', lat:45.6, lng:53.1,   type:'FIELD',      flow:'~1.9M bpd',desc:'Tengiz & Kashagan fields — CPC pipeline export route' },
+  { name:'Strait of Hormuz', region:'Persian Gulf', lat:26.6, lng:56.3, type:'CHOKEPOINT', flow:'~21M bpd', desc:'World\'s busiest oil chokepoint — closure threat' },
+  { name:'Straits of Malacca', region:'SE Asia', lat:2.5, lng:101.5, type:'CHOKEPOINT', flow:'~16M bpd', desc:'Critical LNG & oil corridor' },
+  { name:'Bab-el-Mandeb', region:'Red Sea', lat:12.6, lng:43.4, type:'CHOKEPOINT', flow:'~6M bpd', desc:'DISRUPTED — tankers rerouting via Cape' },
+  { name:'Saudi Arabia', region:'Middle East', lat:23.9, lng:45.1, type:'FIELD', flow:'~12M bpd', desc:'Ghawar — world\'s largest oil field' },
+  { name:'Permian Basin', region:'N. America', lat:31.8, lng:-102.5, type:'FIELD', flow:'~6M bpd', desc:'US shale oil epicentre' },
+  { name:'West Siberia', region:'Russia', lat:61.0, lng:71.0, type:'FIELD', flow:'~6M bpd', desc:'Russian producing region under sanctions' },
+  { name:'North Sea', region:'Europe', lat:57.5, lng:2.5, type:'FIELD', flow:'~1.5M bpd', desc:'UK/Norway offshore production' },
+  { name:'Gulf of Mexico', region:'N. America', lat:26.0, lng:-89.5, type:'FIELD', flow:'~2M bpd', desc:'US offshore production hub' },
+  { name:'Niger Delta', region:'W. Africa', lat:5.0, lng:6.0, type:'FIELD', flow:'~1.8M bpd', desc:'Nigeria offshore — sabotage impact' },
+  { name:'Kazakhstan', region:'Central Asia', lat:45.6, lng:53.1, type:'FIELD', flow:'~1.9M bpd', desc:'Tengiz & Kashagan fields' },
 ];
 
 const NUCLEAR = [
-  { name:'United States', region:'N. America',    lat:38.9,  lng:-97.0,  warheads:5500, status:'ACTIVE',     desc:'Largest arsenal — land, sea & air triad, NATO umbrella' },
-  { name:'Russia',        region:'E. Europe/Asia', lat:55.8, lng:37.6,   warheads:6257, status:'ALERT',      desc:'Largest deployed — tactical nukes in Belarus, war status' },
-  { name:'China',         region:'East Asia',     lat:39.9,  lng:116.4,  warheads:410,  status:'EXPANDING',  desc:'Rapid build-up — 1,000 warheads projected by 2030' },
-  { name:'United Kingdom',region:'W. Europe',     lat:51.5,  lng:-0.1,   warheads:225,  status:'ACTIVE',     desc:'Trident SLBM-based deterrent — Vanguard class submarines' },
-  { name:'France',        region:'W. Europe',     lat:48.9,  lng:2.3,    warheads:290,  status:'ACTIVE',     desc:'Independent deterrent — sea & air based, de Gaulle doctrine' },
-  { name:'India',         region:'South Asia',    lat:28.6,  lng:77.2,   warheads:164,  status:'ACTIVE',     desc:'No first-use policy — land, sea & air triad developing' },
-  { name:'Pakistan',      region:'South Asia',    lat:33.7,  lng:73.1,   warheads:170,  status:'ACTIVE',     desc:'First-use policy — India-focused, tactical weapons programme' },
-  { name:'Israel',        region:'Middle East',   lat:31.8,  lng:35.2,   warheads:90,   status:'UNDECLARED', desc:'Undeclared arsenal — "Samson Option" deterrence doctrine' },
-  { name:'North Korea',   region:'East Asia',     lat:39.0,  lng:125.8,  warheads:40,   status:'ESCALATING', desc:'Active ICBM testing — miniaturised warheads, submarine launch' },
+  { name:'United States', region:'N. America', lat:38.9, lng:-97.0, warheads:5500, status:'ACTIVE', desc:'Land, sea & air triad' },
+  { name:'Russia', region:'E. Europe/Asia', lat:55.8, lng:37.6, warheads:6257, status:'ALERT', desc:'Largest deployed arsenal' },
+  { name:'China', region:'East Asia', lat:39.9, lng:116.4, warheads:410, status:'EXPANDING', desc:'Expanding strategic deterrent' },
+  { name:'United Kingdom', region:'W. Europe', lat:51.5, lng:-0.1, warheads:225, status:'ACTIVE', desc:'Trident SLBM deterrent' },
+  { name:'France', region:'W. Europe', lat:48.9, lng:2.3, warheads:290, status:'ACTIVE', desc:'Sea & air based deterrent' },
+  { name:'India', region:'South Asia', lat:28.6, lng:77.2, warheads:164, status:'ACTIVE', desc:'Developing triad' },
+  { name:'Pakistan', region:'South Asia', lat:33.7, lng:73.1, warheads:170, status:'ACTIVE', desc:'Regional deterrence posture' },
+  { name:'Israel', region:'Middle East', lat:31.8, lng:35.2, warheads:90, status:'UNDECLARED', desc:'Undeclared deterrence' },
+  { name:'North Korea', region:'East Asia', lat:39.0, lng:125.8, warheads:40, status:'ESCALATING', desc:'Active ICBM testing' },
 ];
 
 const MARKETS_CENTRES = [
-  { name:'New York',      lat:40.71,  lng:-74.01, type:'major', color:'#f5c842' },
-  { name:'London',        lat:51.51,  lng:-0.13,  type:'major', color:'#f5c842' },
-  { name:'Tokyo',         lat:35.68,  lng:139.76, type:'major', color:'#f5c842' },
-  { name:'Hong Kong',     lat:22.32,  lng:114.17, type:'major', color:'#00d4ff' },
-  { name:'Singapore',     lat:1.35,   lng:103.82, type:'major', color:'#00d4ff' },
-  { name:'Frankfurt',     lat:50.11,  lng:8.68,   type:'mid',   color:'#00d4ff' },
-  { name:'Sydney',        lat:-33.87, lng:151.21, type:'mid',   color:'#00d4ff' },
-  { name:'Zurich',        lat:47.37,  lng:8.54,   type:'mid',   color:'#00e676' },
-  { name:'Dubai',         lat:25.2,   lng:55.27,  type:'mid',   color:'#00e676' },
-  { name:'Shanghai',      lat:31.22,  lng:121.47, type:'mid',   color:'#00d4ff' },
-  { name:'Mumbai',        lat:19.08,  lng:72.88,  type:'small', color:'#00e676' },
-  { name:'Toronto',       lat:43.65,  lng:-79.38, type:'small', color:'#00e676' },
-  { name:'Sao Paulo',     lat:-23.55, lng:-46.64, type:'small', color:'#ff9500' },
-  { name:'Johannesburg',  lat:-26.2,  lng:28.04,  type:'small', color:'#ff9500' },
+  { name:'New York', lat:40.71, lng:-74.01, type:'major', color:'#f5c842' },
+  { name:'London', lat:51.51, lng:-0.13, type:'major', color:'#f5c842' },
+  { name:'Tokyo', lat:35.68, lng:139.76, type:'major', color:'#f5c842' },
+  { name:'Hong Kong', lat:22.32, lng:114.17, type:'major', color:'#00d4ff' },
+  { name:'Singapore', lat:1.35, lng:103.82, type:'major', color:'#00d4ff' },
+  { name:'Frankfurt', lat:50.11, lng:8.68, type:'mid', color:'#00d4ff' },
+  { name:'Sydney', lat:-33.87, lng:151.21, type:'mid', color:'#00d4ff' },
+  { name:'Zurich', lat:47.37, lng:8.54, type:'mid', color:'#00e676' },
+  { name:'Dubai', lat:25.2, lng:55.27, type:'mid', color:'#00e676' },
+  { name:'Shanghai', lat:31.22, lng:121.47, type:'mid', color:'#00d4ff' },
 ];
 
 const CYBER = [
-  { name:'Sandworm / GRU',     group:'APT28 · Sandworm',  country:'Russia',      lat:55.75, lng:37.62,  type:'STATE',    threat:'CRITICAL', desc:'Russian GRU Unit 74455 — Ukraine power grid attacks, NotPetya, global election interference' },
-  { name:'Volt Typhoon',        group:'Volt Typhoon',      country:'China',       lat:22.39, lng:114.11, type:'STATE',    threat:'CRITICAL', desc:'PRC pre-positioning in US critical infrastructure — power grids, water, communications' },
-  { name:'APT41 / Winnti',      group:'APT41 · Winnti',   country:'China',       lat:39.91, lng:116.39, type:'STATE',    threat:'HIGH',     desc:'MSS-affiliated dual threat — state espionage + financial crime, supply chain attacks' },
-  { name:'Lazarus Group',       group:'Lazarus / DPRK',   country:'N. Korea',    lat:39.02, lng:125.75, type:'STATE',    threat:'HIGH',     desc:'DPRK cyber arm — $3B+ crypto theft, WannaCry ransomware, SWIFT banking attacks' },
-  { name:'APT33 / Charming K',  group:'APT33 · IRGC',     country:'Iran',        lat:35.69, lng:51.39,  type:'STATE',    threat:'HIGH',     desc:'IRGC cyber unit — energy sector, wiper malware, OT/SCADA critical infrastructure' },
-  { name:'Kimsuky',             group:'Kimsuky / DPRK',   country:'N. Korea',    lat:40.03, lng:124.55, type:'STATE',    threat:'MODERATE', desc:'DPRK spear-phishing — think tanks, nuclear policy researchers, crypto wallets' },
-  { name:'GCHQ Cheltenham',     group:'Five Eyes / GCHQ', country:'UK',          lat:51.90, lng:-2.09,  type:'ALLIANCE', threat:'ACTIVE',   desc:'"The Doughnut" — UK SIGINT, Five Eyes anchor node, Tempora mass surveillance' },
-  { name:'NSA Fort Meade',      group:'NSA / TAO',        country:'USA',         lat:39.11, lng:-76.77, type:'ALLIANCE', threat:'ACTIVE',   desc:'National Security Agency — global SIGINT, XKeyscore, PRISM, Tailored Access Operations' },
-  { name:'BlackCat Hub',        group:'ALPHV · BlackCat', country:'E. Europe',   lat:50.45, lng:30.52,  type:'CRIMINAL', threat:'HIGH',     desc:'Ransomware-as-a-service — healthcare, critical infrastructure targeting, $1B+ extorted' },
-  { name:'Clop / TA505',        group:'Clop · TA505',     country:'E. Europe',   lat:48.46, lng:35.04,  type:'CRIMINAL', threat:'HIGH',     desc:'MOVEit mass exploitation — 2,700+ organisations breached, $900M+ in extortion demands' },
+  { name:'Sandworm / GRU', group:'APT28 · Sandworm', country:'Russia', lat:55.75, lng:37.62, type:'STATE', threat:'CRITICAL', desc:'Critical infrastructure & power grid targeting' },
+  { name:'Volt Typhoon', group:'Volt Typhoon', country:'China', lat:22.39, lng:114.11, type:'STATE', threat:'CRITICAL', desc:'Infrastructure pre-positioning' },
+  { name:'APT41 / Winnti', group:'APT41', country:'China', lat:39.91, lng:116.39, type:'STATE', threat:'HIGH', desc:'Espionage & supply chain attacks' },
+  { name:'Lazarus Group', group:'Lazarus / DPRK', country:'N. Korea', lat:39.02, lng:125.75, type:'STATE', threat:'HIGH', desc:'Financial & crypto targeting' },
+  { name:'APT33', group:'APT33 · IRGC', country:'Iran', lat:35.69, lng:51.39, type:'STATE', threat:'HIGH', desc:'Energy sector & OT/SCADA targeting' },
 ];
 
 const SANCTIONS = [
-  { name:'Russia',       region:'E. Europe',   lat:55.75, lng:37.62,  sanction:'US/EU/UK/G7', impact:'SEVERE',   desc:'OFAC SDN + EU/UK asset freeze — ~$300B reserves frozen, SWIFT expelled, 14,000+ entities listed', sector:'Financial · Energy · Tech' },
-  { name:'Iran',         region:'Middle East', lat:35.69, lng:51.39,  sanction:'US/UN/EU',    impact:'SEVERE',   desc:'Comprehensive US/UN — oil sector, Central Bank, IRGC, SWIFT, aviation, ballistic missile entities', sector:'Energy · Finance · Military' },
-  { name:'North Korea',  region:'East Asia',   lat:39.02, lng:125.75, sanction:'US/UN/EU',    impact:'SEVERE',   desc:'Near-total isolation — arms & coal embargo, luxury goods ban, cyber-related designations', sector:'All Sectors' },
-  { name:'Syria',        region:'Middle East', lat:34.80, lng:38.99,  sanction:'US/EU',       impact:'HIGH',     desc:'Caesar Act — rebuilding restrictions, oil sector, Assad network, 1,000+ designated entities', sector:'Energy · Finance' },
-  { name:'Venezuela',    region:'S. America',  lat:10.48, lng:-66.88, sanction:'US',          impact:'HIGH',     desc:'OFAC sectoral — PDVSA oil, gold exports, state debt, Maduro government entities', sector:'Energy · Finance' },
-  { name:'Belarus',      region:'E. Europe',   lat:53.90, lng:27.57,  sanction:'US/EU/UK',    impact:'HIGH',     desc:'Post-2020 election fraud + Ryanair hijacking — aviation, potash, financial sector', sector:'Finance · Trade' },
-  { name:'Myanmar',      region:'SE Asia',     lat:16.80, lng:96.15,  sanction:'US/EU/UK',    impact:'MODERATE', desc:'Post-coup — SAC military junta, arms embargo, jade/gems, military-linked conglomerates', sector:'Military · Finance' },
-  { name:'Cuba',         region:'Caribbean',   lat:21.52, lng:-77.78, sanction:'US',          impact:'MODERATE', desc:'Helms-Burton + OFAC comprehensive — 60+ year embargo, state enterprises, tourism', sector:'Trade · Finance' },
-  { name:'Zimbabwe',     region:'S. Africa',   lat:-20.00,lng:29.15,  sanction:'US/EU',       impact:'MODERATE', desc:'ZDERA + OFAC targeted — ZANU-PF leadership, Mnangagwa associates, mining entities', sector:'Finance · Mining' },
-  { name:'Haiti',        region:'Caribbean',   lat:18.97, lng:-72.28, sanction:'UN/US',       impact:'MODERATE', desc:'Gang leadership designations — Barbecue/CSPN, arms embargo, MSS intervention authorised', sector:'Security' },
+  { name:'Russia', region:'E. Europe', lat:55.75, lng:37.62, sanction:'US/EU/UK/G7', impact:'SEVERE', desc:'Financial, energy & tech restrictions' },
+  { name:'Iran', region:'Middle East', lat:35.69, lng:51.39, sanction:'US/UN/EU', impact:'SEVERE', desc:'Comprehensive energy & banking sanctions' },
+  { name:'North Korea', region:'East Asia', lat:39.02, lng:125.75, sanction:'US/UN/EU', impact:'SEVERE', desc:'Comprehensive trade & arms embargo' },
+  { name:'Venezuela', region:'S. America', lat:10.48, lng:-66.88, sanction:'US', impact:'HIGH', desc:'Sectoral oil & financial sanctions' },
+  { name:'Belarus', region:'E. Europe', lat:53.90, lng:27.57, sanction:'US/EU/UK', impact:'HIGH', desc:'Aviation, potash & financial sanctions' },
 ];
 
 const INTEL_HUBS = [
-  { name:'CIA Langley',        agency:'CIA',        country:'USA',         lat:38.95, lng:-77.15, type:'AGENCY',  desc:'Central Intelligence Agency — clandestine ops, covert action, HUMINT globally, 200+ stations' },
-  { name:'GCHQ Cheltenham',    agency:'GCHQ',       country:'UK',          lat:51.90, lng:-2.09,  type:'SIGINT',  desc:'"The Doughnut" — UK signals intelligence, Five Eyes anchor, Tempora cable tapping' },
-  { name:'NSA Fort Meade',     agency:'NSA / CSS',  country:'USA',         lat:39.11, lng:-76.77, type:'SIGINT',  desc:'Largest SIGINT apparatus globally — XKeyscore, PRISM, Tailored Access Operations (TAO)' },
-  { name:'FSB / SVR Moscow',   agency:'FSB · SVR',  country:'Russia',      lat:55.76, lng:37.62,  type:'AGENCY',  desc:'Lubyanka HQ — FSB domestic security + SVR foreign intel, KGB successor, active measures' },
-  { name:'MSS Beijing',        agency:'MSS',        country:'China',       lat:39.91, lng:116.39, type:'AGENCY',  desc:'Ministry of State Security — world\'s largest intel apparatus, APT cyber, global HUMINT' },
-  { name:'Mossad Tel Aviv',    agency:'Mossad',     country:'Israel',      lat:32.07, lng:34.79,  type:'AGENCY',  desc:'Institute for Intelligence — extrajudicial operations, Iran nuclear targeting, Unit 8200' },
-  { name:'BND Berlin',         agency:'BND',        country:'Germany',     lat:52.53, lng:13.37,  type:'AGENCY',  desc:'Bundesnachrichtendienst — German foreign intel, EU signal sharing, Middle East network' },
-  { name:'DGSE Paris',         agency:'DGSE',       country:'France',      lat:48.85, lng:2.39,   type:'AGENCY',  desc:'French foreign intelligence — Africa operations, SIGINT, counter-terrorism, nuclear policy' },
-  { name:'ISI Islamabad',      agency:'ISI',        country:'Pakistan',    lat:33.73, lng:73.09,  type:'AGENCY',  desc:'Inter-Services Intelligence — Taliban ties, Afghan network, nuclear state intel operations' },
-  { name:'Vienna Intel Hub',   agency:'MULTI',      country:'Austria',     lat:48.21, lng:16.37,  type:'NEUTRAL', desc:'Spy capital of Europe — 50+ intelligence services operate, IAEA/UN proximity, Cold War legacy' },
-  { name:'Geneva Hub',         agency:'MULTI',      country:'Switzerland', lat:46.21, lng:6.14,   type:'NEUTRAL', desc:'Diplomatic intelligence epicentre — 40+ intl organisations, WHO, Red Cross, neutral ground' },
-  { name:'ASD Canberra',       agency:'ASD',        country:'Australia',   lat:-35.28,lng:149.13, type:'SIGINT',  desc:'Australian Signals Directorate — Five Eyes Pacific anchor, Pine Gap joint facility' },
+  { name:'CIA Langley', agency:'CIA', country:'USA', lat:38.95, lng:-77.15, type:'AGENCY', desc:'Global HUMINT & intelligence HQ' },
+  { name:'GCHQ Cheltenham', agency:'GCHQ', country:'UK', lat:51.90, lng:-2.09, type:'SIGINT', desc:'UK SIGINT & Five Eyes hub' },
+  { name:'NSA Fort Meade', agency:'NSA', country:'USA', lat:39.11, lng:-76.77, type:'SIGINT', desc:'US signals intelligence HQ' },
+  { name:'Mossad Tel Aviv', agency:'Mossad', country:'Israel', lat:32.07, lng:34.79, type:'AGENCY', desc:'Foreign intelligence HQ' },
+  { name:'Vienna Intel Hub', agency:'MULTI', country:'Austria', lat:48.21, lng:16.37, type:'NEUTRAL', desc:'Diplomatic & UN intelligence hub' },
 ];
 
 const SHIPPING = [
-  { name:'Suez Canal',          region:'Egypt',        lat:30.58,  lng:32.34,  type:'CANAL',     flow:'~17,000/yr',   desc:'Europe-Asia gateway — Houthi crisis diverting ships +14 days via Cape, $10B/day disruption' },
-  { name:'Panama Canal',        region:'C. America',   lat:9.08,   lng:-79.68, type:'CANAL',     flow:'~14,000/yr',   desc:'Americas east-west artery — drought-restricted capacity 2024, $270M/yr US-Asia trade' },
-  { name:'Dover Strait',        region:'UK/France',    lat:51.02,  lng:1.47,   type:'CHOKEPOINT',flow:'~500/day',     desc:'World\'s busiest shipping lane — 500+ vessels daily, NATO strategic bottleneck, Channel Tunnel' },
-  { name:'Strait of Gibraltar', region:'Med/Atlantic', lat:35.99,  lng:-5.60,  type:'CHOKEPOINT',flow:'~300/day',     desc:'Mediterranean gateway — NATO chokepoint, Russia Black Sea corridor, 14km wide at narrowest' },
-  { name:'Turkish Straits',     region:'Turkey',       lat:41.11,  lng:29.06,  type:'CHOKEPOINT',flow:'~45,000/yr',   desc:'Bosphorus & Dardanelles — Russia Black Sea fleet exit, grain/oil export corridor, NATO tension' },
-  { name:'Cape of Good Hope',   region:'S. Africa',    lat:-34.36, lng:18.47,  type:'ROUTE',     flow:'DIVERSION',    desc:'Red Sea crisis forced reroute — +$1M fuel/voyage, +14 days, massive supply chain disruption' },
-  { name:'Rotterdam Port',      region:'Netherlands',  lat:51.92,  lng:4.48,   type:'PORT',      flow:'~450M t/yr',   desc:'Europe\'s largest port — LNG hub, Russian oil replacement, 24h container throughput' },
-  { name:'Shanghai Port',       region:'China',        lat:31.24,  lng:121.70, type:'PORT',      flow:'~47M TEU/yr',  desc:'World\'s busiest container port — China primary trade gateway, Belt & Road Initiative hub' },
-  { name:'Singapore Strait',    region:'SE Asia',      lat:1.26,   lng:104.00, type:'CHOKEPOINT',flow:'~100,000/yr',  desc:'World\'s most trafficked strait — oil, LNG, container convergence, piracy monitoring' },
-  { name:'Los Angeles Port',    region:'USA',          lat:33.73,  lng:-118.27,type:'PORT',      flow:'~10M TEU/yr',  desc:'US West Coast primary gateway — China-US trade pressure point, labour dispute risk' },
+  { name:'Suez Canal', region:'Egypt', lat:30.58, lng:32.34, type:'CANAL', flow:'~17,000/yr', desc:'Europe-Asia gateway — rerouting risk' },
+  { name:'Panama Canal', region:'C. America', lat:9.08, lng:-79.68, type:'CANAL', flow:'~14,000/yr', desc:'Americas east-west artery' },
+  { name:'Dover Strait', region:'UK/France', lat:51.02, lng:1.47, type:'CHOKEPOINT', flow:'~500/day', desc:'Busiest shipping lane' },
+  { name:'Strait of Gibraltar', region:'Med/Atlantic', lat:35.99, lng:-5.60, type:'CHOKEPOINT', flow:'~300/day', desc:'Mediterranean gateway' },
+  { name:'Singapore Strait', region:'SE Asia', lat:1.26, lng:104.00, type:'CHOKEPOINT', flow:'~100,000/yr', desc:'Global container & energy convergence' },
+  { name:'Cape of Good Hope', region:'S. Africa', lat:-34.36, lng:18.47, type:'ROUTE', flow:'DIVERSION', desc:'Red Sea diversion corridor' },
 ];
 
 const PRECIOUS_METALS_HUBS = [
-  { name:'LBMA London',          region:'UK',           lat:51.51, lng:-0.09,  type:'EXCHANGE', metal:'GOLD+SILVER', desc:'London Bullion Market Association — global benchmark for gold & silver pricing, ~$35B/day cleared' },
-  { name:'COMEX New York',       region:'USA',          lat:40.71, lng:-74.01, type:'EXCHANGE', metal:'GOLD+SILVER', desc:'CME Group COMEX — world\'s largest gold futures exchange, 1oz gold contract benchmark' },
-  { name:'Shanghai Gold Exchange',region:'China',       lat:31.22, lng:121.47, type:'EXCHANGE', metal:'GOLD',        desc:'SGE — largest physical gold exchange globally, primary price discovery for Asian demand' },
-  { name:'Tokyo TOCOM',          region:'Japan',        lat:35.68, lng:139.76, type:'EXCHANGE', metal:'GOLD+SILVER', desc:'Tokyo Commodity Exchange — yen-denominated gold and silver futures for Asian session' },
-  { name:'Dubai Gold Souk',      region:'UAE',          lat:25.27, lng:55.30,  type:'TRADING',  metal:'GOLD',        desc:'Dubai gold souk & DGCX — hub for Middle East & South Asian physical gold trade' },
-  { name:'Perth Mint',           region:'Australia',    lat:-31.95,lng:115.86, type:'MINT',     metal:'GOLD+SILVER', desc:'Perth Mint — largest gold coin & bar producer in Southern Hemisphere, 300+ t/yr refined' },
-  { name:'South Deep Mine',      region:'S. Africa',    lat:-26.42,lng:27.67,  type:'MINE',     metal:'GOLD',        desc:'Gold Fields South Deep — largest gold mine in S. Africa, ~316 koz/yr, ultra-deep at 3.4km' },
-  { name:'Muruntau Mine',        region:'Uzbekistan',   lat:41.55, lng:64.60,  type:'MINE',     metal:'GOLD',        desc:'Navoi Mining — Muruntau open-pit, world\'s largest gold mine by production, ~2M oz/yr' },
-  { name:'Grasberg Mine',        region:'Indonesia',    lat:-4.05, lng:137.18, type:'MINE',     metal:'GOLD+COPPER', desc:'Freeport-McMoRan Grasberg — world\'s 2nd largest gold mine, ~1M oz/yr + copper byproduct' },
-  { name:'Fresnillo Mexico',     region:'Mexico',       lat:23.17, lng:-102.87,type:'MINE',     metal:'SILVER',      desc:'Fresnillo PLC — world\'s largest primary silver producer, ~56 Moz/yr silver output' },
-  { name:'Nevada Silver Mines',  region:'USA',          lat:39.83, lng:-117.73,type:'MINE',     metal:'SILVER',      desc:'Coeur & First Majestic Nevada operations — major US silver supply, Comstock district legacy' },
+  { name:'LBMA London', region:'UK', lat:51.51, lng:-0.09, type:'EXCHANGE', metal:'GOLD+SILVER', desc:'Global bullion benchmark' },
+  { name:'COMEX New York', region:'USA', lat:40.71, lng:-74.01, type:'EXCHANGE', metal:'GOLD+SILVER', desc:'Gold & silver futures exchange' },
+  { name:'Shanghai Gold Exchange', region:'China', lat:31.22, lng:121.47, type:'EXCHANGE', metal:'GOLD', desc:'Largest physical gold exchange' },
+  { name:'Dubai Gold Souk', region:'UAE', lat:25.27, lng:55.30, type:'TRADING', metal:'GOLD', desc:'Middle East & South Asia physical hub' },
+];
+
+/* World Monitor–style structured panel data */
+const CHOKEPOINTS_PANEL = [
+  { name:'Strait of Hormuz', score:90, level:'CRITICAL', lat:26.6, lng:56.3, note:'Baseline ~21M bpd oil/LNG · Elevated military & shipping risk', badge:'b-critical' },
+  { name:'Bab-el-Mandeb / Red Sea', score:84, level:'DISRUPTED', lat:12.6, lng:43.4, note:'Active rerouting around Cape of Good Hope · +14 days transit', badge:'b-critical' },
+  { name:'Suez Canal', score:71, level:'HIGH', lat:30.58, lng:32.34, note:'Reduced container throughput · elevated war-risk insurance', badge:'b-high' },
+  { name:'Straits of Malacca', score:48, level:'MODERATE', lat:2.5, lng:101.5, note:'~16M bpd corridor · piracy & congestion monitoring', badge:'b-moderate' },
+];
+
+const INSTABILITY_INDEX = [
+  { country:'Ukraine', score:81, u:0, c:1, s:30, i:6, lat:49.0, lng:31.0, col:'#ff3b3b' },
+  { country:'Syria',   score:76, u:3, c:18, s:41, i:0, lat:35.0, lng:38.0, col:'#ff6432' },
+  { country:'Yemen',   score:74, u:0, c:70, s:0,  i:0, lat:15.6, lng:48.5, col:'#ff9500' },
+  { country:'Pakistan',score:70, u:14, c:2, s:35, i:6.5, lat:30.4, lng:69.3, col:'#ff9500' },
+  { country:'Sudan',   score:69, u:8, c:42, s:19, i:0, lat:15.6, lng:32.5, col:'#ff9500' },
 ];
 
 /* ══ Map setup ══ */
-let map;
-let layers = {};   // { conflicts, hotspots, markets, energy, nuclear, quakes, cyber, sanctions, shipping, intel, metals }
+let map, layers = {}, quakeData = [];
 let activeLayers = new Set(['conflicts','hotspots','markets','energy','nuclear','quakes','cyber','sanctions','shipping','intel','metals']);
-let metalMarkerRefs = {};  // sym → marker ref for live price updates
-let quakeData   = [];
-
-function mkIcon(cls, mc) {
-  return L.divIcon({ html:`<div class="${cls}" style="--mc:${mc}"></div>`, className:'', iconSize:[20,20], iconAnchor:[10,10] });
-}
 
 function popup(title, region, desc, badgeTxt, badgeCls, extra) {
-  return `<div class="map-popup">
-    <div class="mp-title">${title}</div>
-    <div class="mp-region">${region}</div>
-    <div class="mp-desc">${desc}</div>
-    <div class="mp-row">
-      <span class="mp-badge ${badgeCls}">${badgeTxt}</span>
-      ${extra ? `<span class="mp-extra">${extra}</span>` : ''}
-    </div>
-  </div>`;
+  return `<div class="map-popup"><div class="mp-title">${title}</div><div class="mp-region">${region}</div><div class="mp-desc">${desc}</div><div class="mp-row"><span class="mp-badge ${badgeCls}">${badgeTxt}</span>${extra ? `<span class="mp-extra">${extra}</span>` : ''}</div></div>`;
 }
-
 function sevClass(sev) {
-  const m = { CRITICAL:'b-critical', HIGH:'b-high', MODERATE:'b-moderate', LOW:'b-low',
-    ACTIVE:'b-active', ALERT:'b-alert', ESCALATING:'b-escalating', EXPANDING:'b-expanding',
-    UNDECLARED:'b-undeclared', CHOKEPOINT:'b-chokepoint', FIELD:'b-field',
-    STATE:'b-state', ALLIANCE:'b-alliance', CRIMINAL:'b-criminal', NEUTRAL:'b-neutral',
-    CANAL:'b-canal', PORT:'b-port', ROUTE:'b-route', AGENCY:'b-agency', SIGINT:'b-sigint',
-    SEVERE:'b-severe' };
-  return m[sev] || 'b-moderate';
+  return { CRITICAL:'b-critical', HIGH:'b-high', MODERATE:'b-moderate', ACTIVE:'b-active', ALERT:'b-alert', ESCALATING:'b-escalating', EXPANDING:'b-expanding', UNDECLARED:'b-undeclared', CHOKEPOINT:'b-chokepoint', FIELD:'b-field', STATE:'b-state', ALLIANCE:'b-alliance', CRIMINAL:'b-criminal', NEUTRAL:'b-neutral', CANAL:'b-canal', PORT:'b-port', ROUTE:'b-route', AGENCY:'b-agency', SIGINT:'b-sigint', SEVERE:'b-severe' }[sev] || 'b-moderate';
 }
-
 function sevColor(sev) {
-  const m = { CRITICAL:'#ff3b3b', HIGH:'#ff6b35', MODERATE:'#f5c842', LOW:'#7a8499',
-    ACTIVE:'#ff4040', ALERT:'#ff3030', ESCALATING:'#ff5020', EXPANDING:'#ff9500',
-    UNDECLARED:'#00d4ff', CHOKEPOINT:'#ffb332', FIELD:'#5abe50',
-    STATE:'#39ff14', ALLIANCE:'#f5c842', CRIMINAL:'#ff6432', NEUTRAL:'#a0b0c8',
-    CANAL:'#4fc3f7', PORT:'#00d4ff', ROUTE:'#00e676', AGENCY:'#e040fb', SIGINT:'#e040fb',
-    SEVERE:'#ff2d55' };
-  return m[sev] || '#f5c842';
+  return { CRITICAL:'#ff3b3b', HIGH:'#ff6b35', MODERATE:'#f5c842', ACTIVE:'#ff4040', ALERT:'#ff3030', ESCALATING:'#ff5020', EXPANDING:'#ff9500', UNDECLARED:'#00d4ff', CHOKEPOINT:'#ffb332', FIELD:'#5abe50', STATE:'#39ff14', ALLIANCE:'#f5c842', CRIMINAL:'#ff6432', NEUTRAL:'#a0b0c8', CANAL:'#4fc3f7', PORT:'#00d4ff', ROUTE:'#00e676', AGENCY:'#e040fb', SIGINT:'#e040fb', SEVERE:'#ff2d55' }[sev] || '#f5c842';
 }
 
 function initMap() {
-  // noWrap + maxBounds prevents world repeating. minZoom:1 lets mobile fully zoom out.
-  // At zoom 1 the world tile is 512px — smaller than desktop viewport but fits mobile fine.
-  // noWrap means the area beyond ±180° just shows the container background (navy), not a copy.
   const WORLD_BOUNDS = L.latLngBounds(L.latLng(-85, -180), L.latLng(85, 180));
   const isMobile = window.innerWidth < 768;
+  map = L.map('world-map', { center: isMobile ? [20, 15] : [20, 10], zoom: isMobile ? 1 : 2, minZoom: 1, maxZoom: 10, zoomControl: true, attributionControl: false, worldCopyJump: false, maxBounds: WORLD_BOUNDS, maxBoundsViscosity: 0.7, tap: false });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 20, noWrap: true }).addTo(map);
 
-  map = L.map('world-map', {
-    center: isMobile ? [20, 15] : [20, 10],
-    zoom: isMobile ? 1 : 2,
-    minZoom: 1,            // zoom 1 = world at 512px wide; fits any device without repeating
-    maxZoom: 10,
-    zoomControl: true,
-    attributionControl: false,
-    worldCopyJump: false,
-    maxBounds: WORLD_BOUNDS,
-    maxBoundsViscosity: 0.7,  // slightly elastic edge — doesn't snap harshly on pinch
-    tap: false,               // prevents iOS double-tap quirks
-  });
+  ['conflicts','hotspots','markets','energy','nuclear','quakes','cyber','sanctions','shipping','intel','metals'].forEach(k => layers[k] = L.layerGroup());
 
-  // noWrap: true stops tiles beyond ±180° being rendered
-  // light_all → CSS invert+hue-rotate converts to: dark charcoal land, navy blue ocean
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution: '',
-    maxZoom: 20,
-    noWrap: true,
-  }).addTo(map);
-
-  /* ── Build layer groups ── */
-  layers.conflicts = L.layerGroup();
-  layers.hotspots  = L.layerGroup();
-  layers.markets   = L.layerGroup();
-  layers.energy    = L.layerGroup();
-  layers.nuclear   = L.layerGroup();
-  layers.quakes    = L.layerGroup();
-  layers.cyber     = L.layerGroup();
-  layers.sanctions = L.layerGroup();
-  layers.shipping  = L.layerGroup();
-  layers.intel     = L.layerGroup();
-  layers.metals    = L.layerGroup();
-
-  /* CONFLICTS */
   CONFLICTS.forEach(c => {
     const col = sevColor(c.sev);
     const ico = L.divIcon({ html:`<div class="m-conflict" style="background:${col};box-shadow:0 0 8px ${col};--mc:${col}"></div>`, className:'', iconSize:[20,20], iconAnchor:[10,10] });
-    L.marker([c.lat,c.lng], {icon:ico})
-      .bindPopup(popup(c.name, c.region, c.desc, c.sev, sevClass(c.sev)), {maxWidth:240})
-      .addTo(layers.conflicts);
+    L.marker([c.lat,c.lng], {icon:ico}).bindPopup(popup(c.name, c.region, c.desc, c.sev, sevClass(c.sev))).addTo(layers.conflicts);
   });
-
-  /* HOTSPOTS */
   HOTSPOTS.forEach(h => {
     const col = sevColor(h.sev);
     const ico = L.divIcon({ html:`<div class="m-hotspot" style="background:${col};box-shadow:0 0 7px ${col};--mc:${col}"></div>`, className:'', iconSize:[20,20], iconAnchor:[10,10] });
-    L.marker([h.lat,h.lng], {icon:ico})
-      .bindPopup(popup(h.name, h.region, h.desc, h.sev, sevClass(h.sev)), {maxWidth:240})
-      .addTo(layers.hotspots);
+    L.marker([h.lat,h.lng], {icon:ico}).bindPopup(popup(h.name, h.region, h.desc, h.sev, sevClass(h.sev))).addTo(layers.hotspots);
   });
-
-  /* MARKETS */
-  const mktSz = { major:10, mid:7, small:5 };
   MARKETS_CENTRES.forEach(m => {
-    const sz = mktSz[m.type] || 5;
-    L.circleMarker([m.lat,m.lng], { radius:sz, fillColor:m.color, color:m.color, weight:1, opacity:0.9, fillOpacity:0.75 })
-      .bindPopup(popup(m.name,'Financial Centre','Global trading hub — 24h market operations','MARKET','b-teal'), {maxWidth:220})
-      .addTo(layers.markets);
-    if (m.type === 'major') {
-      L.circleMarker([m.lat,m.lng], { radius:sz+5, fillColor:'none', color:m.color, weight:1, opacity:0.25, fillOpacity:0 }).addTo(layers.markets);
-    }
+    const sz = m.type === 'major' ? 10 : 7;
+    L.circleMarker([m.lat,m.lng], { radius:sz, fillColor:m.color, color:m.color, weight:1, opacity:0.9, fillOpacity:0.75 }).bindPopup(popup(m.name,'Financial Centre','Global trading hub','MARKET','b-teal')).addTo(layers.markets);
   });
-  // Trade routes
-  [[51.51,-0.13],[40.71,-74.01]].join('|');
-  const routes = [[[51.51,-0.13],[40.71,-74.01]],[[40.71,-74.01],[35.68,139.76]],[[51.51,-0.13],[50.11,8.68]],[[22.32,114.17],[1.35,103.82]],[[35.68,139.76],[22.32,114.17]],[[25.2,55.27],[1.35,103.82]]];
-  routes.forEach(r => L.polyline(r, {color:'rgba(0,212,255,0.18)',weight:1,dashArray:'4 8'}).addTo(layers.markets));
-
-  /* ENERGY */
   ENERGY.forEach(e => {
     const col = e.type==='CHOKEPOINT' ? '#ffb332' : '#5abe50';
-    const ico = e.type==='CHOKEPOINT'
-      ? L.divIcon({ html:`<div class="m-energy" style="background:rgba(255,179,50,0.22);border:1px solid ${col};box-shadow:0 0 6px ${col}">⚓</div>`, className:'', iconSize:[20,20], iconAnchor:[10,10] })
-      : L.divIcon({ html:`<div class="m-energy" style="background:rgba(90,190,80,0.18);border:1px solid ${col}">🛢</div>`, className:'', iconSize:[20,20], iconAnchor:[10,10] });
-    L.marker([e.lat,e.lng], {icon:ico})
-      .bindPopup(popup(e.name, e.region, e.desc, e.type, sevClass(e.type), e.flow), {maxWidth:240})
-      .addTo(layers.energy);
+    const ico = L.divIcon({ html:`<div class="m-energy" style="background:${col}28;border:1px solid ${col}">${e.type==='CHOKEPOINT'?'⚓':'🛢'}</div>`, className:'', iconSize:[20,20], iconAnchor:[10,10] });
+    L.marker([e.lat,e.lng], {icon:ico}).bindPopup(popup(e.name, e.region, e.desc, e.type, sevClass(e.type), e.flow)).addTo(layers.energy);
   });
-
-  /* NUCLEAR */
   NUCLEAR.forEach(n => {
-    const col = n.status==='ALERT' ? '#ff3b3b' : n.status==='ESCALATING' ? '#ff6432' : '#00d4ff';
-    const ico = L.divIcon({ html:`<div class="m-nuclear" style="background:rgba(0,212,255,0.12);border:1.5px solid ${col};color:${col};box-shadow:0 0 8px ${col}40">☢</div>`, className:'', iconSize:[22,22], iconAnchor:[11,11] });
-    L.marker([n.lat,n.lng], {icon:ico})
-      .bindPopup(popup(n.name, n.region, n.desc, n.status, sevClass(n.status), `~${n.warheads.toLocaleString()} warheads`), {maxWidth:250})
-      .addTo(layers.nuclear);
+    const col = n.status==='ALERT' ? '#ff3b3b' : '#00d4ff';
+    const ico = L.divIcon({ html:`<div class="m-nuclear" style="background:rgba(0,212,255,0.12);border:1.5px solid ${col};color:${col}">☢</div>`, className:'', iconSize:[22,22], iconAnchor:[11,11] });
+    L.marker([n.lat,n.lng], {icon:ico}).bindPopup(popup(n.name, n.region, n.desc, n.status, sevClass(n.status), `~${n.warheads.toLocaleString()} warheads`)).addTo(layers.nuclear);
   });
-
-  /* CYBER */
   CYBER.forEach(c => {
-    const col = c.type==='STATE' ? '#39ff14' : c.type==='ALLIANCE' ? '#f5c842' : '#ff6432';
-    const ico = L.divIcon({ html:`<div class="m-cyber" style="background:rgba(57,255,20,0.1);border:1px solid ${col};color:${col};box-shadow:0 0 7px ${col}50;--mc:${col}">⚡</div>`, className:'', iconSize:[20,20], iconAnchor:[10,10] });
-    L.marker([c.lat,c.lng], {icon:ico})
-      .bindPopup(popup(c.name, c.group, c.desc, c.type, sevClass(c.type), c.threat+' THREAT'), {maxWidth:260})
-      .addTo(layers.cyber);
+    const col = '#39ff14';
+    const ico = L.divIcon({ html:`<div class="m-cyber" style="background:rgba(57,255,20,0.1);border:1px solid ${col};color:${col};--mc:${col}">⚡</div>`, className:'', iconSize:[20,20], iconAnchor:[10,10] });
+    L.marker([c.lat,c.lng], {icon:ico}).bindPopup(popup(c.name, c.group, c.desc, c.type, sevClass(c.type), c.threat)).addTo(layers.cyber);
   });
-
-  /* SANCTIONS */
   SANCTIONS.forEach(s => {
-    const col = s.impact==='SEVERE' ? '#ff2d55' : s.impact==='HIGH' ? '#ff6432' : '#f5c842';
-    const ico = L.divIcon({ html:`<div class="m-sanctions" style="background:rgba(255,45,85,0.1);border:1.5px solid ${col};color:${col};box-shadow:0 0 7px ${col}50">🚫</div>`, className:'', iconSize:[22,22], iconAnchor:[11,11] });
-    const impactClass = s.impact==='SEVERE' ? 'b-critical' : s.impact==='HIGH' ? 'b-high' : 'b-moderate';
-    L.marker([s.lat,s.lng], {icon:ico})
-      .bindPopup(popup(s.name, s.region, s.desc, s.impact, impactClass, s.sanction), {maxWidth:270})
-      .addTo(layers.sanctions);
+    const col = '#ff2d55';
+    const ico = L.divIcon({ html:`<div class="m-sanctions" style="background:rgba(255,45,85,0.1);border:1.5px solid ${col};color:${col}">🚫</div>`, className:'', iconSize:[22,22], iconAnchor:[11,11] });
+    L.marker([s.lat,s.lng], {icon:ico}).bindPopup(popup(s.name, s.region, s.desc, s.impact, 'b-critical', s.sanction)).addTo(layers.sanctions);
   });
-
-  /* INTEL */
   INTEL_HUBS.forEach(i => {
     const col = i.type==='NEUTRAL' ? '#a0b0c8' : '#e040fb';
-    const ico = L.divIcon({ html:`<div class="m-intel" style="background:rgba(224,64,251,0.09);border:1.5px solid ${col};color:${col};box-shadow:0 0 8px ${col}50;--mc:${col}">👁</div>`, className:'', iconSize:[20,20], iconAnchor:[10,10] });
-    L.marker([i.lat,i.lng], {icon:ico})
-      .bindPopup(popup(i.name, i.country, i.desc, i.agency, sevClass(i.type), i.type), {maxWidth:270})
-      .addTo(layers.intel);
+    const ico = L.divIcon({ html:`<div class="m-intel" style="background:rgba(224,64,251,0.09);border:1.5px solid ${col};color:${col};--mc:${col}">👁</div>`, className:'', iconSize:[20,20], iconAnchor:[10,10] });
+    L.marker([i.lat,i.lng], {icon:ico}).bindPopup(popup(i.name, i.country, i.desc, i.agency, sevClass(i.type), i.type)).addTo(layers.intel);
   });
-
-  /* SHIPPING — markers + route polylines */
   SHIPPING.forEach(s => {
-    const col = s.type==='CANAL' ? '#4fc3f7' : s.type==='PORT' ? '#00d4ff' : s.type==='ROUTE' ? '#00e676' : '#4fc3f7';
-    const glyph = s.type==='PORT' ? '⬡' : s.type==='ROUTE' ? '◉' : '⚓';
-    const ico = L.divIcon({ html:`<div class="m-shipping" style="background:rgba(79,195,247,0.1);border:1px solid ${col};color:${col};box-shadow:0 0 6px ${col}40">${glyph}</div>`, className:'', iconSize:[20,20], iconAnchor:[10,10] });
-    L.marker([s.lat,s.lng], {icon:ico})
-      .bindPopup(popup(s.name, s.region, s.desc, s.type, sevClass(s.type), s.flow), {maxWidth:270})
-      .addTo(layers.shipping);
+    const col = s.type==='ROUTE' ? '#00e676' : '#4fc3f7';
+    const ico = L.divIcon({ html:`<div class="m-shipping" style="background:rgba(79,195,247,0.1);border:1px solid ${col};color:${col}">⚓</div>`, className:'', iconSize:[20,20], iconAnchor:[10,10] });
+    L.marker([s.lat,s.lng], {icon:ico}).bindPopup(popup(s.name, s.region, s.desc, s.type, sevClass(s.type), s.flow)).addTo(layers.shipping);
   });
-  // Major shipping route polylines
-  const shipRoutes = [
-    [[31.24,121.70],[1.26,104.00],[30.58,32.34],[35.99,-5.60],[51.02,1.47],[51.92,4.48]],  // Asia→Suez→Dover→Rotterdam
-    [[1.26,104.00],[-34.36,18.47],[51.92,4.48]],                                             // Asia→Cape→Rotterdam (diversion)
-    [[51.92,4.48],[35.99,-5.60],[30.58,32.34],[1.26,104.00],[33.73,-118.27]],               // Rotterdam→Suez→Singapore→LA
-    [[39.11,-76.77],[9.08,-79.68],[33.73,-118.27]],                                          // US East→Panama→US West
-  ];
-  shipRoutes.forEach(r => L.polyline(r, {color:'rgba(79,195,247,0.18)',weight:1.2,dashArray:'6 10'}).addTo(layers.shipping));
-
-  /* PRECIOUS METALS */
   PRECIOUS_METALS_HUBS.forEach(m => {
-    const isGold   = m.metal.includes('GOLD');
-    const isSilver = m.metal === 'SILVER';
-    const col = m.type === 'EXCHANGE' ? '#ffd700' : m.type === 'MINT' ? '#ffe680' : m.type === 'TRADING' ? '#ffec8b' : isSilver ? '#c0c0c0' : '#ffd700';
-    const glyph = m.type === 'EXCHANGE' ? '⬡' : m.type === 'MINT' ? '♦' : m.type === 'TRADING' ? '◈' : '⛏';
-    const ico = L.divIcon({
-      html:`<div class="m-metals" style="background:rgba(255,215,0,0.1);border:1.5px solid ${col};color:${col};box-shadow:0 0 8px ${col}50">${glyph}</div>`,
-      className:'', iconSize:[22,22], iconAnchor:[11,11]
-    });
-    const AP = window.ArcanePrices;
-    const xauPrice = AP ? AP.fmt('XAU', 2) : '—';
-    const xagPrice = AP ? AP.fmt('XAG', 3) : '—';
-    const priceStr = isGold ? `XAU $${xauPrice}` : (isSilver ? `XAG $${xagPrice}` : `XAU $${xauPrice} | XAG $${xagPrice}`);
-    const marker = L.marker([m.lat, m.lng], {icon:ico})
-      .bindPopup(`<div class="map-popup">
-        <div class="mp-title">${m.name}</div>
-        <div class="mp-region">${m.region} · ${m.type}</div>
-        <div class="mp-desc">${m.desc}</div>
-        <div class="mp-row">
-          <span class="mp-badge b-moderate">${m.metal}</span>
-          <span class="mp-extra" id="mp-price-${m.name.replace(/\s/g,'')}">${priceStr}</span>
-        </div>
-      </div>`, {maxWidth:270})
-      .addTo(layers.metals);
-    metalMarkerRefs[m.name] = marker;
+    const col = '#ffd700';
+    const ico = L.divIcon({ html:`<div class="m-metals" style="background:rgba(255,215,0,0.1);border:1.5px solid ${col};color:${col}">⬡</div>`, className:'', iconSize:[22,22], iconAnchor:[11,11] });
+    L.marker([m.lat,m.lng], {icon:ico}).bindPopup(popup(m.name, m.region, m.desc, m.metal, 'b-moderate', m.type)).addTo(layers.metals);
   });
 
-  /* Add all layers to map initially */
   Object.values(layers).forEach(lg => lg.addTo(map));
-
-  /* Invalidate size */
-  setTimeout(() => map.invalidateSize(), 100);
-  setTimeout(() => map.invalidateSize(), 500);
-
-  /* Fetch quakes */
+  setTimeout(() => map.invalidateSize(), 150);
   fetchEarthquakes();
 }
 
-window.addEventListener('resize', () => { if(map) map.invalidateSize(); });
-window.addEventListener('orientationchange', () => { setTimeout(() => { if(map) map.invalidateSize(); }, 350); });
+function renderWorldIntelPanels() {
+  const cp = document.getElementById('wm-chokepoints');
+  if (cp) {
+    cp.innerHTML = CHOKEPOINTS_PANEL.map(c => `
+      <div class="choke-item" onclick="map.setView([${c.lat},${c.lng}],5,{animate:true});switchTab('map',document.querySelector('[data-tab=map]'))">
+        <div class="choke-top">
+          <span class="choke-name">${c.name}</span>
+          <span class="choke-score">${c.score}/100</span>
+        </div>
+        <div class="choke-sub">${c.note}</div>
+        <div class="choke-tags"><span class="fi-badge ${c.badge}">${c.level}</span></div>
+      </div>`).join('');
+  }
+  const ci = document.getElementById('wm-instability');
+  if (ci) {
+    ci.innerHTML = INSTABILITY_INDEX.map(r => `
+      <div class="ci-row" onclick="map.setView([${r.lat},${r.lng}],5,{animate:true});switchTab('map',document.querySelector('[data-tab=map]'))">
+        <div class="ci-top">
+          <span class="ci-country">${r.country}</span>
+          <span class="ci-score" style="color:${r.col}">${r.score}</span>
+        </div>
+        <div class="ci-bar"><div class="ci-bar-fill" style="width:${r.score}%;background:${r.col}"></div></div>
+        <div class="ci-breakdown">U:${r.u} &nbsp; C:${r.c} &nbsp; S:${r.s} &nbsp; I:${r.i}</div>
+      </div>`).join('');
+  }
+}
 
-/* ══ Layer filter — independent toggle ══ */
 function filterLayer(type, el) {
   const allKeys = Object.keys(layers);
-
   if (type === 'all') {
     const allOn = allKeys.every(k => activeLayers.has(k));
     if (allOn) {
-      // All active → deactivate everything
       activeLayers.clear();
-      document.querySelectorAll('.layer-btn:not([data-layer="all"])').forEach(b => b.classList.remove('active'));
-      el.classList.remove('active');
+      document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('active'));
     } else {
-      // Some off → activate everything
       allKeys.forEach(k => activeLayers.add(k));
-      document.querySelectorAll('.layer-btn:not([data-layer="all"])').forEach(b => b.classList.add('active'));
-      el.classList.add('active');
+      document.querySelectorAll('.layer-btn').forEach(b => b.classList.add('active'));
     }
   } else {
-    // Toggle the clicked layer independently
-    if (activeLayers.has(type)) {
-      activeLayers.delete(type);
-      el.classList.remove('active');
-    } else {
-      activeLayers.add(type);
-      el.classList.add('active');
-    }
-    // Keep ALL button in sync
+    activeLayers.has(type) ? (activeLayers.delete(type), el.classList.remove('active')) : (activeLayers.add(type), el.classList.add('active'));
     document.querySelector('.layer-btn[data-layer="all"]').classList.toggle('active', allKeys.every(k => activeLayers.has(k)));
   }
-
-  // Apply visibility to map
-  allKeys.forEach(key => {
-    if (activeLayers.has(key)) {
-      if (!map.hasLayer(layers[key])) layers[key].addTo(map);
-    } else {
-      if (map.hasLayer(layers[key])) map.removeLayer(layers[key]);
-    }
-  });
+  allKeys.forEach(k => activeLayers.has(k) ? (!map.hasLayer(layers[k]) && layers[k].addTo(map)) : (map.hasLayer(layers[k]) && map.removeLayer(layers[k])));
 }
 window.filterLayer = filterLayer;
 
-/* ══ Tab switching ══ */
 let _intelTabLoaded = false;
 function switchTab(tab, el) {
   document.querySelectorAll('.map-tab').forEach(t => t.classList.remove('active'));
   el.classList.add('active');
   document.querySelectorAll('.main-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('panel-' + tab).classList.add('active');
-  if (tab === 'map') setTimeout(() => { if(map) map.invalidateSize(); }, 50);
-  // Lazy-load intel feed on first visit
-  if (tab === 'news' && !_intelTabLoaded) {
-    _intelTabLoaded = true;
-    fetchIntelFeed(_intelFeedTab);
-  }
+  if (tab === 'map') setTimeout(() => map && map.invalidateSize(), 50);
+  if (tab === 'news' && !_intelTabLoaded) { _intelTabLoaded = true; fetchIntelFeed(_intelFeedTab); }
 }
 window.switchTab = switchTab;
-
 function resetMapView() { map.setView([20,10], 2, {animate:true}); }
 window.resetMapView = resetMapView;
 
-/* ══ Earthquakes (USGS live) ══ */
 async function fetchEarthquakes() {
   try {
     const r = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson');
     const d = await r.json();
-    quakeData = d.features.map(f => ({
-      lat:  f.geometry.coordinates[1],
-      lng:  f.geometry.coordinates[0],
-      mag:  f.properties.mag,
-      place:f.properties.place,
-      time: new Date(f.properties.time).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),
-      depth:Math.round(f.geometry.coordinates[2]),
-      url:  f.properties.url,
-    })).sort((a,b) => b.mag - a.mag);
-
+    quakeData = d.features.map(f => ({ lat:f.geometry.coordinates[1], lng:f.geometry.coordinates[0], mag:f.properties.mag, place:f.properties.place, time:new Date(f.properties.time).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), depth:Math.round(f.geometry.coordinates[2]) })).sort((a,b)=>b.mag-a.mag);
     layers.quakes.clearLayers();
     quakeData.forEach(q => {
-      const sz  = Math.max(4, Math.min(14, (q.mag - 4) * 3.5));
-      const col = q.mag >= 7 ? '#ff3b3b' : q.mag >= 6 ? '#ff6432' : q.mag >= 5.5 ? '#ff9500' : '#a064ff';
-      const ico = L.divIcon({ html:`<div class="m-quake" style="width:${sz*2}px;height:${sz*2}px;background:${col}30;border:1.5px solid ${col};color:${col}"></div>`, className:'', iconSize:[sz*2,sz*2], iconAnchor:[sz,sz] });
-      L.marker([q.lat,q.lng], {icon:ico})
-        .bindPopup(`<div class="map-popup"><div class="mp-title">M${q.mag.toFixed(1)} Earthquake</div><div class="mp-region">${q.place}</div><div class="mp-desc">Depth: ${q.depth} km · ${q.time}</div><div class="mp-row"><span class="mp-badge ${q.mag>=7?'b-critical':q.mag>=6?'b-high':'b-moderate'}">M${q.mag.toFixed(1)}</span><span class="mp-extra">${q.depth}km deep</span></div></div>`, {maxWidth:240})
-        .addTo(layers.quakes);
+      const sz = Math.max(4, Math.min(14, (q.mag - 4) * 3.5));
+      const col = q.mag >= 7 ? '#ff3b3b' : q.mag >= 6 ? '#ff6432' : '#a064ff';
+      const ico = L.divIcon({ html:`<div class="m-quake" style="width:${sz*2}px;height:${sz*2}px;background:${col}30;border:1.5px solid ${col}"></div>`, className:'', iconSize:[sz*2,sz*2], iconAnchor:[sz,sz] });
+      L.marker([q.lat,q.lng], {icon:ico}).bindPopup(popup(`M${q.mag.toFixed(1)} Earthquake`, q.place, `Depth: ${q.depth} km · ${q.time}`, `M${q.mag.toFixed(1)}`, q.mag>=7?'b-critical':'b-moderate')).addTo(layers.quakes);
     });
-
     document.getElementById('stat-quakes').textContent = quakeData.length;
-    if (activeLayers.has('quakes')) {
-      if (!map.hasLayer(layers.quakes)) layers.quakes.addTo(map);
-    }
-    // Refresh current feed if on quakes tab
-    const activeBtn = document.querySelector('.feed-tab-btn.active');
-    if (activeBtn && activeBtn.dataset.feed === 'quakes') renderFeed('quakes');
+    const wmQ = document.getElementById('wm-quake-count');
+    if (wmQ) wmQ.textContent = quakeData.length + ' events';
   } catch(e) {
     document.getElementById('stat-quakes').textContent = '—';
   }
 }
 
-/* ══ Feed rendering ══ */
 function switchFeed(type, el) {
   document.querySelectorAll('.feed-tab-btn').forEach(b => b.classList.remove('active'));
   el.classList.add('active');
@@ -1249,670 +1069,162 @@ window.switchFeed = switchFeed;
 function renderFeed(type) {
   const list = document.getElementById('feed-list');
   if (!list) return;
-
-  if (type === 'conflicts') {
-    list.innerHTML = CONFLICTS.map(c => {
-      const col = sevColor(c.sev);
-      const bc  = sevClass(c.sev);
-      return `<div class="feed-item" onclick="map.setView([${c.lat},${c.lng}],5,{animate:true});switchTab('map',document.querySelector('[data-tab=map]'))">
-        <div class="feed-icon" style="background:${col};box-shadow:0 0 5px ${col}"></div>
-        <div class="feed-body">
-          <div class="fi-name">${c.name}</div>
-          <div class="fi-desc">${c.desc}</div>
-          <div class="fi-meta">
-            <span class="fi-region">${c.region}</span>
-            <span class="fi-badge ${bc}">${c.sev}</span>
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-
-  } else if (type === 'hotspots') {
-    list.innerHTML = HOTSPOTS.map(h => {
-      const col = sevColor(h.sev);
-      const bc  = sevClass(h.sev);
-      return `<div class="feed-item" onclick="map.setView([${h.lat},${h.lng}],4,{animate:true});switchTab('map',document.querySelector('[data-tab=map]'))">
-        <div class="feed-icon" style="background:${col};box-shadow:0 0 5px ${col}"></div>
-        <div class="feed-body">
-          <div class="fi-name">${h.name}</div>
-          <div class="fi-desc">${h.desc}</div>
-          <div class="fi-meta">
-            <span class="fi-region">${h.region}</span>
-            <span class="fi-badge ${bc}">${h.sev}</span>
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-
-  } else if (type === 'quakes') {
-    if (!quakeData.length) {
-      list.innerHTML = '<div style="padding:1rem;font-family:var(--font-head);font-size:0.55rem;color:var(--text-muted);text-align:center">Loading earthquake data…</div>';
-      return;
-    }
-    list.innerHTML = quakeData.slice(0,30).map(q => {
-      const col = q.mag >= 7 ? '#ff3b3b' : q.mag >= 6 ? '#ff6432' : q.mag >= 5.5 ? '#ff9500' : '#a064ff';
-      const bc  = q.mag >= 7 ? 'b-critical' : q.mag >= 6 ? 'b-high' : 'b-moderate';
-      return `<div class="feed-item" onclick="map.setView([${q.lat},${q.lng}],6,{animate:true});switchTab('map',document.querySelector('[data-tab=map]'))">
-        <div class="feed-icon" style="background:${col}"></div>
-        <div class="feed-body">
-          <div class="fi-name">M${q.mag.toFixed(1)} — ${q.place.split(',')[0]}</div>
-          <div class="fi-desc">${q.place}</div>
-          <div class="fi-meta">
-            <span class="fi-region">${q.time} · ${q.depth}km depth</span>
-            <span class="fi-badge ${bc}">M${q.mag.toFixed(1)}</span>
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-
-  } else if (type === 'energy') {
-    list.innerHTML = ENERGY.map(e => {
-      const col = e.type==='CHOKEPOINT' ? '#ffb332' : '#5abe50';
-      const bc  = sevClass(e.type);
-      const ico = e.type==='CHOKEPOINT' ? '⚓' : '🛢';
-      return `<div class="feed-item" onclick="map.setView([${e.lat},${e.lng}],5,{animate:true});switchTab('map',document.querySelector('[data-tab=map]'))">
-        <div class="feed-icon" style="background:${col}"></div>
-        <div class="feed-body">
-          <div class="fi-name">${ico} ${e.name}</div>
-          <div class="fi-desc">${e.desc}</div>
-          <div class="fi-meta">
-            <span class="fi-region">${e.region} · ${e.flow}</span>
-            <span class="fi-badge ${bc}">${e.type}</span>
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-
-  } else if (type === 'nuclear') {
-    list.innerHTML = NUCLEAR.map(n => {
-      const col = n.status==='ALERT'?'#ff3b3b':n.status==='ESCALATING'?'#ff6432':'#00d4ff';
-      const bc  = sevClass(n.status);
-      return `<div class="feed-item" onclick="map.setView([${n.lat},${n.lng}],4,{animate:true});switchTab('map',document.querySelector('[data-tab=map]'))">
-        <div class="feed-icon" style="background:${col};box-shadow:0 0 5px ${col}"></div>
-        <div class="feed-body">
-          <div class="fi-name">☢ ${n.name}</div>
-          <div class="fi-desc">${n.desc}</div>
-          <div class="fi-meta">
-            <span class="fi-region">${n.region} · ~${n.warheads.toLocaleString()} warheads</span>
-            <span class="fi-badge ${bc}">${n.status}</span>
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-
-  } else if (type === 'cyber') {
-    list.innerHTML = CYBER.map(c => {
-      const col = c.type==='STATE' ? '#39ff14' : c.type==='ALLIANCE' ? '#f5c842' : '#ff6432';
-      const bc  = sevClass(c.type);
-      return `<div class="feed-item" onclick="map.setView([${c.lat},${c.lng}],4,{animate:true});switchTab('map',document.querySelector('[data-tab=map]'))">
-        <div class="feed-icon" style="background:${col};box-shadow:0 0 5px ${col}"></div>
-        <div class="feed-body">
-          <div class="fi-name">⚡ ${c.name}</div>
-          <div class="fi-desc">${c.desc}</div>
-          <div class="fi-meta">
-            <span class="fi-region">${c.group}</span>
-            <span class="fi-badge ${bc}">${c.threat}</span>
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-
-  } else if (type === 'sanctions') {
-    list.innerHTML = SANCTIONS.map(s => {
-      const col = s.impact==='SEVERE' ? '#ff2d55' : s.impact==='HIGH' ? '#ff6432' : '#f5c842';
-      const bc  = s.impact==='SEVERE' ? 'b-critical' : s.impact==='HIGH' ? 'b-high' : 'b-moderate';
-      return `<div class="feed-item" onclick="map.setView([${s.lat},${s.lng}],4,{animate:true});switchTab('map',document.querySelector('[data-tab=map]'))">
-        <div class="feed-icon" style="background:${col}"></div>
-        <div class="feed-body">
-          <div class="fi-name">🚫 ${s.name}</div>
-          <div class="fi-desc">${s.desc}</div>
-          <div class="fi-meta">
-            <span class="fi-region">${s.region} · ${s.sanction}</span>
-            <span class="fi-badge ${bc}">${s.impact}</span>
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-
-  } else if (type === 'intel') {
-    list.innerHTML = INTEL_HUBS.map(i => {
-      const col = i.type==='NEUTRAL' ? '#a0b0c8' : '#e040fb';
-      const bc  = sevClass(i.type);
-      return `<div class="feed-item" onclick="map.setView([${i.lat},${i.lng}],5,{animate:true});switchTab('map',document.querySelector('[data-tab=map]'))">
-        <div class="feed-icon" style="background:${col};box-shadow:0 0 5px ${col}"></div>
-        <div class="feed-body">
-          <div class="fi-name">👁 ${i.name}</div>
-          <div class="fi-desc">${i.desc}</div>
-          <div class="fi-meta">
-            <span class="fi-region">${i.country} · ${i.agency}</span>
-            <span class="fi-badge ${bc}">${i.type}</span>
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-
-  } else if (type === 'shipping') {
-    list.innerHTML = SHIPPING.map(s => {
-      const col = s.type==='CANAL' ? '#4fc3f7' : s.type==='PORT' ? '#00d4ff' : s.type==='ROUTE' ? '#00e676' : '#4fc3f7';
-      const bc  = sevClass(s.type);
-      return `<div class="feed-item" onclick="map.setView([${s.lat},${s.lng}],4,{animate:true});switchTab('map',document.querySelector('[data-tab=map]'))">
-        <div class="feed-icon" style="background:${col}"></div>
-        <div class="feed-body">
-          <div class="fi-name">⚓ ${s.name}</div>
-          <div class="fi-desc">${s.desc}</div>
-          <div class="fi-meta">
-            <span class="fi-region">${s.region} · ${s.flow}</span>
-            <span class="fi-badge ${bc}">${s.type}</span>
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-
-  } else if (type === 'metals') {
-    renderMetalsFeed();
-  }
+  const mapList = { conflicts:CONFLICTS, hotspots:HOTSPOTS, energy:ENERGY, nuclear:NUCLEAR, cyber:CYBER, sanctions:SANCTIONS, intel:INTEL_HUBS, shipping:SHIPPING, metals:PRECIOUS_METALS_HUBS };
+  const items = mapList[type] || (type === 'quakes' ? quakeData.slice(0,30) : []);
+  list.innerHTML = items.map(item => {
+    const title = item.name || (item.mag ? `M${item.mag.toFixed(1)} — ${item.place}` : '');
+    const desc  = item.desc || item.place || '';
+    const badge = item.sev || item.status || item.type || item.metal || (item.mag ? `M${item.mag.toFixed(1)}` : '');
+    return `<div class="feed-item" onclick="map.setView([${item.lat},${item.lng}],5,{animate:true});switchTab('map',document.querySelector('[data-tab=map]'))">
+      <div class="feed-icon" style="background:${sevColor(badge)}"></div>
+      <div class="feed-body"><div class="fi-name">${title}</div><div class="fi-desc">${desc}</div><div class="fi-meta"><span class="fi-region">${item.region || item.country || item.time || ''}</span><span class="fi-badge ${sevClass(badge)}">${badge}</span></div></div>
+    </div>`;
+  }).join('');
 }
 
-/* ══ Fear & Greed ══ */
 async function fetchFearGreed() {
   try {
     const r = await fetch('https://api.alternative.me/fng/?limit=1');
     const d = await r.json();
-    const val  = parseInt(d.data[0].value);
-    const text = d.data[0].value_classification;
+    const val = parseInt(d.data[0].value), text = d.data[0].value_classification;
     const cols = { 'Extreme Fear':'#ff3b3b','Fear':'#ff9500','Neutral':'#f5c842','Greed':'#00e676','Extreme Greed':'#00d4ff' };
-    const col  = cols[text] || '#e6e9f2';
-    const fg_n = document.getElementById('fg-number');
-    const fg_t = document.getElementById('fg-text');
-    const fg_nd= document.getElementById('fg-needle');
-    if(fg_n){ fg_n.textContent=val; fg_n.style.color=col; }
-    if(fg_t){ fg_t.textContent=text.toUpperCase(); fg_t.style.color=col; }
-    if(fg_nd) fg_nd.style.left=val+'%';
+    const col = cols[text] || '#e6e9f2';
+    document.getElementById('fg-number').textContent = val;
+    document.getElementById('fg-number').style.color = col;
+    document.getElementById('fg-text').textContent = text.toUpperCase();
+    document.getElementById('fg-text').style.color = col;
+    document.getElementById('fg-needle').style.left = val + '%';
+    const wmFg = document.getElementById('wm-fg-inline');
+    if (wmFg) { wmFg.textContent = `${val} (${text})`; wmFg.style.color = col; }
   } catch(e) {}
 }
 
-/* ══ Metals feed tab ══ */
-function renderMetalsFeed() {
-  const list = document.getElementById('feed-list');
-  if (!list) return;
-  const AP = window.ArcanePrices;
-  const xau = AP ? AP.get('XAU') : null;
-  const xag = AP ? AP.get('XAG') : null;
-  list.innerHTML = PRECIOUS_METALS_HUBS.map(m => {
-    const col = m.type === 'EXCHANGE' ? '#ffd700' : m.type === 'MINT' ? '#ffe680' : m.type === 'TRADING' ? '#ffec8b' : m.metal === 'SILVER' ? '#c0c0c0' : '#ffd700';
-    const isGold = m.metal.includes('GOLD');
-    const isSilver = m.metal === 'SILVER';
-    const priceEl = isGold && xau ? `$${AP.fmtPrice(xau.price,2)}` : (isSilver && xag ? `$${AP.fmtPrice(xag.price,3)}` : '');
-    const typeCls = m.type === 'EXCHANGE' ? 'b-moderate' : m.type === 'MINE' ? 'b-field' : 'b-teal';
-    return `<div class="feed-item" onclick="map.setView([${m.lat},${m.lng}],5,{animate:true});switchTab('map',document.querySelector('[data-tab=map]'))">
-      <div class="feed-icon" style="background:${col};box-shadow:0 0 5px ${col}"></div>
-      <div class="feed-body">
-        <div class="fi-name">⬡ ${m.name}</div>
-        <div class="fi-desc">${m.desc}</div>
-        <div class="fi-meta">
-          <span class="fi-region">${m.region}${priceEl ? ' · ' + priceEl : ''}</span>
-          <span class="fi-badge ${typeCls}">${m.type}</span>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-/* ══ MARKETS terminal binding ══ */
 function bindMarketsPanel() {
   const AP = window.ArcanePrices;
   if (!AP) return;
-
   AP.subscribe(data => {
-    /* Metals bar */
-    function mbSet(id, sym, dec) {
+    const setPair = (id, sym, dec, prefix='') => {
       const d = data[sym];
-      const priceEl = document.getElementById('mb-' + id);
-      const chgEl   = document.getElementById('mb-' + id + '-chg');
-      if (d && priceEl) priceEl.textContent = AP.fmtPrice(d.price, dec);
-      if (d && chgEl) { chgEl.textContent = AP.fmtChg(d.change); chgEl.className = 'mb-chg ' + d.dir; }
+      const pEl = document.getElementById(id);
+      const cEl = document.getElementById(id + '-chg');
+      if (d && pEl) pEl.textContent = prefix + AP.fmtPrice(d.price, dec);
+      if (d && cEl) { cEl.textContent = AP.fmtChg(d.change); cEl.className = cEl.className.split(' ')[0] + ' ' + d.dir; }
+    };
+    setPair('mb-xau','XAU',2); setPair('mb-xag','XAG',3); setPair('mb-dxy','DXY',2);
+    setPair('mb-vix','VIX',2); setPair('mb-us10y','US10Y',3); setPair('mb-wti','WTI',2); setPair('mb-brent','BRENT',2);
+    setPair('wm-wti','WTI',2,'$'); setPair('wm-brent','BRENT',2,'$'); setPair('wm-natgas','NATGAS',3,'$');
+    setPair('wm-xau','XAU',2,'$'); setPair('wm-xag','XAG',3,'$'); setPair('wm-copper','COPPER',3,'$');
+    if (data.XAU && data.XAG && data.XAG.price) {
+      const ratio = (data.XAU.price / data.XAG.price).toFixed(1);
+      document.getElementById('mb-ratio').textContent = ratio;
+      document.getElementById('wm-ratio').textContent = ratio;
     }
-    mbSet('xau',   'XAU',   2);
-    mbSet('xag',   'XAG',   3);
-    mbSet('dxy',   'DXY',   2);
-    mbSet('vix',   'VIX',   2);
-    mbSet('us10y', 'US10Y', 3);
-    mbSet('wti',   'WTI',   2);
-    mbSet('brent', 'BRENT', 2);
-
-    /* Au/Ag ratio */
-    const ratioEl = document.getElementById('mb-ratio');
-    if (ratioEl && data.XAU && data.XAG && data.XAG.price) {
-      ratioEl.textContent = (data.XAU.price / data.XAG.price).toFixed(1);
-    }
-
-    /* Crypto */
-    function cSet(id, sym, dec) {
-      const d = data[sym];
-      const priceEl = document.getElementById(id + '-price');
-      const chgEl   = document.getElementById(id + '-chg');
-      if (d && priceEl) priceEl.textContent = '$' + AP.fmtPrice(d.price, dec);
-      if (d && chgEl) { chgEl.textContent = AP.fmtChg(d.change); chgEl.className = 'crypto-chg ' + d.dir; }
-    }
-    cSet('btc', 'BTC', 0);
-    cSet('eth', 'ETH', 2);
-    cSet('sol', 'SOL', 2);
-
-    /* Crypto global */
-    const cg = data.CRYPTO_GLOBAL;
-    if (cg) {
-      const e1 = document.getElementById('cg-total-mcap'), e2 = document.getElementById('cg-btc-dom'), e3 = document.getElementById('cg-total-vol');
-      if (e1) e1.textContent = cg.totalMcap || '—';
-      if (e2) e2.textContent = cg.btcDom    || '—';
-      if (e3) e3.textContent = cg.totalVol  || '—';
-    }
-
-    /* FX pairs */
-    const FX_PAIRS = [
-      {sym:'EURUSD', label:'EUR/USD', dec:4},
-      {sym:'GBPUSD', label:'GBP/USD', dec:4},
-      {sym:'USDJPY', label:'USD/JPY', dec:2},
-      {sym:'AUDUSD', label:'AUD/USD', dec:4},
-      {sym:'USDCAD', label:'USD/CAD', dec:4},
-      {sym:'USDCHF', label:'USD/CHF', dec:4},
-      {sym:'EURGBP', label:'EUR/GBP', dec:4},
-    ];
-    const fxGrid = document.getElementById('fx-pairs-grid');
-    if (fxGrid) {
-      fxGrid.innerHTML = FX_PAIRS.map(p => {
-        const d = data[p.sym];
-        const price = d ? AP.fmtPrice(d.price, p.dec) : '—';
-        const chg   = d ? AP.fmtChg(d.change)         : '';
-        const cls   = d ? d.dir : 'flat';
-        return `<div class="fx-pair-card">
-          <div class="fxc-pair">${p.label}</div>
-          <div class="fxc-price">${price}</div>
-          ${chg ? `<div class="fxc-chg ${cls}">${chg}</div>` : ''}
-        </div>`;
-      }).join('');
-    }
-
-    /* Commodities */
-    const COMMODS = [
-      {sym:'WTI',    label:'WTI Crude',    unit:'USD/bbl', dec:2},
-      {sym:'BRENT',  label:'Brent Crude',  unit:'USD/bbl', dec:2},
-      {sym:'NATGAS', label:'Natural Gas',  unit:'USD/MMBtu',dec:3},
-      {sym:'COPPER', label:'Copper',       unit:'USD/lb',  dec:3},
-    ];
-    const commodList = document.getElementById('commod-list');
-    if (commodList) {
-      commodList.innerHTML = COMMODS.map(c => {
-        const d = data[c.sym];
-        const price = d ? AP.fmtPrice(d.price, c.dec) : '—';
-        const chg   = d ? AP.fmtChg(d.change)         : '—';
-        const cls   = d ? d.dir : 'flat';
-        return `<div class="commod-row">
-          <div><div class="commod-name">${c.label}</div><div class="commod-unit">${c.unit}</div></div>
-          <div class="commod-right">
-            <div class="commod-price">$${price}</div>
-            <div class="commod-chg ${cls}">${chg}</div>
-          </div>
-        </div>`;
-      }).join('');
-    }
-
-    /* Bond yields */
-    const YIELDS = [
-      {sym:'US10Y', label:'US 10Y',   flag:'🇺🇸', suffix:'%'},
-      {sym:'UK10Y', label:'UK Gilt',  flag:'🇬🇧', suffix:'%'},
-      {sym:'DE10Y', label:'DE Bund',  flag:'🇩🇪', suffix:'%'},
-      {sym:'JP10Y', label:'JP JGB',   flag:'🇯🇵', suffix:'%'},
-    ];
-    const yieldsList = document.getElementById('yields-list');
-    if (yieldsList) {
-      yieldsList.innerHTML = YIELDS.map(y => {
-        const d = data[y.sym];
-        const val = d ? AP.fmtPrice(d.price, 3) + y.suffix : '—';
-        // change for yields is absolute bps-like delta, not percentage
-        const chgVal = d && d.change != null ? ((d.change >= 0 ? '+' : '') + d.change.toFixed(3) + y.suffix) : '—';
-        const cls = d ? d.dir : 'flat';
-        return `<div class="yield-row">
-          <div><span class="yield-flag">${y.flag}</span><span class="yield-name">${y.label}</span></div>
-          <div class="yield-right">
-            <div class="yield-val">${val}</div>
-            <div class="yield-chg ${cls}">${chgVal}</div>
-          </div>
-        </div>`;
-      }).join('');
-    }
-
-    /* Global indices — live SPX + simulated others */
+    setPair('btc-price','BTC',0,'$'); setPair('eth-price','ETH',2,'$'); setPair('sol-price','SOL',2,'$');
     renderGlobalIndices(data);
-
-    /* Update metals map popup prices on next open */
-    // (prices stored in ArcanePrices, read live on popup open)
   });
 }
 
-/* ══ Global Indices ══ */
 function renderGlobalIndices(data) {
   const AP = window.ArcanePrices;
-  const spx  = data && data.SPX  ? AP.fmtPrice(data.SPX.price,  2) : '5,871.50';
-  const dow   = data && data.DOW  ? AP.fmtPrice(data.DOW.price,  2) : '43,820.00';
-  const ndq   = data && data.NDQ  ? AP.fmtPrice(data.NDQ.price,  2) : '18,820.00';
-  const spxC  = data && data.SPX  ? AP.fmtChg(data.SPX.change)  : '+0.61%';
-  const dowC  = data && data.DOW  ? AP.fmtChg(data.DOW.change)  : '+0.44%';
-  const ndqC  = data && data.NDQ  ? AP.fmtChg(data.NDQ.change)  : '+0.77%';
-  const spxD  = data && data.SPX  ? data.SPX.dir  : 'up';
-  const dowD  = data && data.DOW  ? data.DOW.dir  : 'up';
-  const ndqD  = data && data.NDQ  ? data.NDQ.dir  : 'up';
-
-  const utcHour = new Date().getUTCHours();
-  function isOpen(openH, closeH) { return utcHour >= openH && utcHour < closeH; }
-
-  const markets = [
-    {name:'S&P 500',    flag:'🇺🇸', country:'USA',        price:spx,   chg:spxC, dir:spxD, open:isOpen(13,21)},
-    {name:'Dow Jones',  flag:'🇺🇸', country:'USA',        price:dow,   chg:dowC, dir:dowD, open:isOpen(13,21)},
-    {name:'NASDAQ 100', flag:'🇺🇸', country:'USA',        price:ndq,   chg:ndqC, dir:ndqD, open:isOpen(13,21)},
-    {name:'FTSE 100',   flag:'🇬🇧', country:'UK',         price:'8,242',chg:'-0.12%',dir:'down',open:isOpen(7,16)},
-    {name:'DAX',        flag:'🇩🇪', country:'Germany',    price:'19,241',chg:'+0.34%',dir:'up',open:isOpen(7,16)},
-    {name:'CAC 40',     flag:'🇫🇷', country:'France',     price:'7,801', chg:'+0.19%',dir:'up',open:isOpen(7,16)},
-    {name:'Nikkei 225', flag:'🇯🇵', country:'Japan',      price:'38,814',chg:'+1.02%',dir:'up',open:isOpen(0,6)},
-    {name:'Hang Seng',  flag:'🇭🇰', country:'HK',         price:'20,423',chg:'-0.55%',dir:'down',open:isOpen(1,8)},
-    {name:'Shanghai',   flag:'🇨🇳', country:'China',      price:'3,282', chg:'-0.91%',dir:'down',open:isOpen(1,7)},
-    {name:'ASX 200',    flag:'🇦🇺', country:'Australia',  price:'8,124', chg:'+0.28%',dir:'up',open:isOpen(23,5)},
+  const spx = data && data.SPX ? AP.fmtPrice(data.SPX.price,2) : '5,871.50';
+  const dow = data && data.DOW ? AP.fmtPrice(data.DOW.price,2) : '43,820.00';
+  const ndq = data && data.NDQ ? AP.fmtPrice(data.NDQ.price,2) : '18,820.00';
+  const rows = [
+    {name:'S&P 500', flag:'🇺🇸', country:'USA', price:spx, chg:data?.SPX?AP.fmtChg(data.SPX.change):'+0.61%', dir:data?.SPX?.dir||'up', open:true},
+    {name:'Dow Jones', flag:'🇺🇸', country:'USA', price:dow, chg:data?.DOW?AP.fmtChg(data.DOW.change):'+0.44%', dir:data?.DOW?.dir||'up', open:true},
+    {name:'NASDAQ 100', flag:'🇺🇸', country:'USA', price:ndq, chg:data?.NDQ?AP.fmtChg(data.NDQ.change):'+0.77%', dir:data?.NDQ?.dir||'up', open:true},
+    {name:'FTSE 100', flag:'🇬🇧', country:'UK', price:'8,242', chg:'-0.12%', dir:'down', open:false},
   ];
-  const tbody = document.getElementById('markets-tbody');
-  if (!tbody) return;
-  tbody.innerHTML = markets.map(m =>
-    `<tr>
-      <td><div class="mkt-name">${m.flag} ${m.name}</div><div class="mkt-country">${m.country}</div></td>
-      <td class="mkt-price">${m.price}</td>
-      <td class="mkt-chg ${m.dir}">${m.chg}</td>
-      <td><span class="sess-badge ${m.open ? 'sb-open' : 'sb-closed'}">${m.open ? 'OPEN' : 'CLOSED'}</span></td>
-    </tr>`
-  ).join('');
+  const tb = document.getElementById('markets-tbody');
+  if (tb) tb.innerHTML = rows.map(m => `<tr><td><div class="mkt-name">${m.flag} ${m.name}</div><div class="mkt-country">${m.country}</div></td><td class="mkt-price">${m.price}</td><td class="mkt-chg ${m.dir}">${m.chg}</td><td><span class="sess-badge ${m.open?'sb-open':'sb-closed'}">${m.open?'OPEN':'CLOSED'}</span></td></tr>`).join('');
 }
 
-/* ══ S&P Sectors ══ */
 function renderSPHeatmap() {
-  const sectors = [
-    {name:'Tech',pct:+1.82},{name:'Finance',pct:+0.54},{name:'Health',pct:-0.23},
-    {name:'Energy',pct:+2.11},{name:'Consumer',pct:-0.87},{name:'Utilities',pct:+0.12},
-    {name:'Industrl',pct:+0.73},{name:'Materials',pct:-0.44},{name:'Real Est',pct:-1.02},
-  ];
+  const sectors = [{name:'Tech',pct:+1.82},{name:'Finance',pct:+0.54},{name:'Health',pct:-0.23},{name:'Energy',pct:+2.11},{name:'Consumer',pct:-0.87},{name:'Utilities',pct:+0.12},{name:'Industrl',pct:+0.73},{name:'Materials',pct:-0.44},{name:'Real Est',pct:-1.02}];
   const grid = document.getElementById('sp-grid');
-  if (!grid) return;
-  grid.innerHTML = sectors.map(s => {
-    const n = Math.min(Math.abs(s.pct) / 3, 1);
-    const bg = s.pct >= 0
-      ? `rgba(0,${Math.floor(100 + n * 130)},${Math.floor(n * 80)},${0.5 + n * 0.4})`
-      : `rgba(${Math.floor(150 + n * 105)},${Math.floor(n * 20)},${Math.floor(n * 20)},${0.5 + n * 0.4})`;
-    return `<div class="sp-cell" style="background:${bg}"><div class="sp-name">${s.name}</div><div class="sp-pct">${s.pct > 0 ? '+' : ''}${s.pct.toFixed(2)}%</div></div>`;
-  }).join('');
+  if (grid) grid.innerHTML = sectors.map(s => `<div class="sp-cell" style="background:${s.pct>=0?'rgba(0,180,90,0.45)':'rgba(220,50,50,0.45)'}"><div class="sp-name">${s.name}</div><div class="sp-pct">${s.pct>0?'+':''}${s.pct.toFixed(2)}%</div></div>`).join('');
 }
-
-/* ══ Market Sessions clock ══ */
-const SESSIONS = [
-  { name:'Tokyo',   openH:0, closeH:6,  color:'#ff9500', tzLabel:'JST' },
-  { name:'London',  openH:7, closeH:16, color:'#00d4ff', tzLabel:'GMT' },
-  { name:'New York',openH:13,closeH:21, color:'#00e676', tzLabel:'EST' },
-  { name:'Sydney',  openH:22,closeH:29, color:'#a064ff', tzLabel:'AEST' }, // wraps midnight
-];
 
 function updateSessionClock() {
-  const now    = new Date();
-  const utcH   = now.getUTCHours();
-  const utcM   = now.getUTCMinutes();
-  const utcS   = now.getUTCSeconds();
-  const totalMin = utcH * 60 + utcM;
-
-  /* UTC clock */
+  const now = new Date(), h = now.getUTCHours(), m = now.getUTCMinutes(), s = now.getUTCSeconds();
   const clk = document.getElementById('utc-clock');
-  if (clk) clk.textContent = `${String(utcH).padStart(2,'0')}:${String(utcM).padStart(2,'0')}:${String(utcS).padStart(2,'0')} UTC`;
-
-  const list = document.getElementById('sessions-list');
-  if (!list) return;
-
-  list.innerHTML = SESSIONS.map(s => {
-    const sessionMin = s.closeH * 60 - s.openH * 60; // duration in minutes
-    let elapsed = totalMin - s.openH * 60;
-    if (s.openH >= 22) {
-      // Sydney wraps: open from 22:00 to 05:00 next day
-      const adjTotal = totalMin < s.openH * 60 ? totalMin + 1440 : totalMin;
-      elapsed = adjTotal - s.openH * 60;
-    }
-    const isOpen = elapsed >= 0 && elapsed < sessionMin;
-    const pct = isOpen ? Math.min(100, Math.round(elapsed / sessionMin * 100)) : (elapsed >= sessionMin ? 100 : 0);
-
-    const openUTC  = `${String(s.openH  % 24).padStart(2,'0')}:00`;
-    const closeUTC = `${String(s.closeH % 24).padStart(2,'0')}:00`;
-
-    return `<div class="session-row">
-      <div class="sess-dot" style="background:${isOpen ? s.color : 'var(--border)'};${isOpen ? `box-shadow:0 0 5px ${s.color}` : ''}"></div>
-      <span class="sess-name">${s.name}</span>
-      <div class="sess-bar-wrap">
-        <div class="sess-bar-fill" style="width:${pct}%;background:${s.color}40;border-right:${isOpen?`2px solid ${s.color}`:'none'}"></div>
-      </div>
-      <span class="sess-time">${openUTC}–${closeUTC}</span>
-      <span class="sess-status ${isOpen ? 'sess-open' : 'sess-closed'}">${isOpen ? 'OPEN' : 'CLOSED'}</span>
-    </div>`;
-  }).join('');
+  if (clk) clk.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} UTC`;
 }
 
-/* ══ Intel Feed — multi-source RSS via allorigins.win CORS proxy + DOMParser ══ */
-// allorigins.win: free, no API key, no rate limit, returns {contents:'<xml>'}
+/* ══ Intel Feed with Credibility Tags ══ */
 const CORS_PROXY = 'https://api.allorigins.win/get?url=';
-
+const SOURCE_CRED = { 'BBC World':81, 'BBC Business':81, 'BBC Economy':81, 'The Guardian':77, 'Guardian Business':77, 'Guardian Energy':77, 'Guardian Economics':77, 'Sky News':75, 'MarketWatch':74, 'Ars Technica':79, 'Krebs Security':82, 'OilPrice':70 };
 const INTEL_RSS = {
-  geopolitical: [
-    { url:'https://feeds.bbci.co.uk/news/world/rss.xml',                   src:'BBC World' },
-    { url:'https://www.theguardian.com/world/rss',                          src:'The Guardian' },
-    { url:'https://feeds.skynews.com/feeds/rss/world.xml',                  src:'Sky News' },
-  ],
-  markets: [
-    { url:'https://feeds.bbci.co.uk/news/business/rss.xml',                src:'BBC Business' },
-    { url:'https://www.theguardian.com/uk/business/rss',                    src:'Guardian Business' },
-    { url:'https://feeds.content.dowjones.io/public/rss/mw_realtimeheadlines', src:'MarketWatch' },
-  ],
-  cyber: [
-    { url:'https://feeds.arstechnica.com/arstechnica/security',             src:'Ars Technica' },
-    { url:'https://krebsonsecurity.com/feed/',                               src:'Krebs Security' },
-    { url:'https://www.darkreading.com/rss.xml',                             src:'Dark Reading' },
-  ],
-  energy: [
-    { url:'https://oilprice.com/rss/main',                                   src:'OilPrice' },
-    { url:'https://www.theguardian.com/environment/energy/rss',              src:'Guardian Energy' },
-    { url:'https://feeds.bbci.co.uk/news/science_and_environment/rss.xml',  src:'BBC Environment' },
-  ],
-  centralbanks: [
-    { url:'https://feeds.bbci.co.uk/news/business/economy/rss.xml',         src:'BBC Economy' },
-    { url:'https://www.theguardian.com/business/economics/rss',              src:'Guardian Economics' },
-    { url:'https://feeds.bbci.co.uk/news/business/rss.xml',                 src:'BBC Business' },
-  ],
+  geopolitical: [{url:'https://feeds.bbci.co.uk/news/world/rss.xml',src:'BBC World'},{url:'https://www.theguardian.com/world/rss',src:'The Guardian'},{url:'https://feeds.skynews.com/feeds/rss/world.xml',src:'Sky News'}],
+  markets: [{url:'https://feeds.bbci.co.uk/news/business/rss.xml',src:'BBC Business'},{url:'https://www.theguardian.com/uk/business/rss',src:'Guardian Business'}],
+  cyber: [{url:'https://feeds.arstechnica.com/arstechnica/security',src:'Ars Technica'},{url:'https://krebsonsecurity.com/feed/',src:'Krebs Security'}],
+  energy: [{url:'https://oilprice.com/rss/main',src:'OilPrice'},{url:'https://www.theguardian.com/environment/energy/rss',src:'Guardian Energy'}],
+  centralbanks: [{url:'https://feeds.bbci.co.uk/news/business/economy/rss.xml',src:'BBC Economy'},{url:'https://www.theguardian.com/business/economics/rss',src:'Guardian Economics'}],
 };
-
-let _intelFeedTab = 'geopolitical';
-let _intelFeedCache = {};
-
-// Parse an RSS/Atom feed XML string into article objects
-function parseRSSXML(xmlText, sourceName) {
-  try {
-    const parser = new DOMParser();
-    const xml = parser.parseFromString(xmlText, 'text/xml');
-    // Support both RSS <item> and Atom <entry>
-    const items = [...xml.querySelectorAll('item, entry')];
-    return items.slice(0, 15).map(item => {
-      // RSS uses <link> text; Atom uses <link href="...">
-      const linkEl = item.querySelector('link');
-      const link = (linkEl?.textContent?.trim() ||
-                    linkEl?.getAttribute('href') || '#').trim();
-      let domain = '';
-      try { domain = new URL(link).hostname.replace('www.', ''); } catch(_) {}
-      const pubDate = item.querySelector('pubDate, published, updated')?.textContent?.trim() || '';
-      return {
-        title:   (item.querySelector('title')?.textContent || '').trim(),
-        url:     link,
-        domain,
-        source:  sourceName,
-        pubDate,
-      };
-    }).filter(a => a.title && a.url !== '#');
-  } catch(e) {
-    return [];
-  }
-}
+let _intelFeedTab = 'geopolitical', _intelFeedCache = {};
 
 async function fetchIntelFeed(tab) {
   const body = document.getElementById('intel-feed-body');
   if (!body) return;
-
-  // Serve from 5-min cache
-  const cached = _intelFeedCache[tab];
-  if (cached && Date.now() - cached.ts < 300000) {
-    renderNewsArticles(cached.items, tab);
-    return;
-  }
-
+  if (_intelFeedCache[tab] && Date.now() - _intelFeedCache[tab].ts < 300000) return renderNewsArticles(_intelFeedCache[tab].items, tab);
   body.innerHTML = '<div class="news-loading"><span>ACQUIRING INTEL SIGNAL…</span></div>';
-
-  const sources = INTEL_RSS[tab] || INTEL_RSS.geopolitical;
   const all = [];
-
-  // Fetch all feeds in parallel via CORS proxy; skip any that fail
-  await Promise.allSettled(
-    sources.map(async ({ url, src }) => {
-      try {
-        const proxyUrl = CORS_PROXY + encodeURIComponent(url);
-        const r = await fetch(proxyUrl, { signal: AbortSignal.timeout(12000) });
-        if (!r.ok) return;
-        const data = await r.json();
-        if (!data.contents) return;
-        const articles = parseRSSXML(data.contents, src);
-        all.push(...articles);
-      } catch(e) {
-        console.warn(`Intel [${src}] failed:`, e.message);
-      }
-    })
-  );
-
-  // Sort newest first, deduplicate by title prefix
+  await Promise.allSettled((INTEL_RSS[tab]||[]).map(async ({url,src}) => {
+    try {
+      const r = await fetch(CORS_PROXY + encodeURIComponent(url));
+      const data = await r.json();
+      const xml = new DOMParser().parseFromString(data.contents || '', 'text/xml');
+      [...xml.querySelectorAll('item, entry')].slice(0,12).forEach(item => {
+        const title = (item.querySelector('title')?.textContent||'').trim();
+        const linkEl = item.querySelector('link');
+        const link = (linkEl?.textContent?.trim() || linkEl?.getAttribute('href') || '#').trim();
+        const pubDate = item.querySelector('pubDate, published, updated')?.textContent?.trim() || '';
+        if (title) all.push({title, url:link, source:src, cred:SOURCE_CRED[src]||70, pubDate});
+      });
+    } catch(_) {}
+  }));
   all.sort((a,b) => new Date(b.pubDate) - new Date(a.pubDate));
-  const seen = new Set();
-  const deduped = all.filter(a => {
-    const key = a.title.slice(0, 60).toLowerCase();
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-
-  if (!deduped.length) {
-    body.innerHTML = '<div class="news-error">⚠ Intel feed offline — retrying sources…</div>';
-    return;
-  }
-
-  _intelFeedCache[tab] = { items: deduped, ts: Date.now() };
-  renderNewsArticles(deduped, tab);
-}
-
-const TAG_MAP = {
-  geopolitical: { cls:'nt-geo',   label:'GEO' },
-  markets:      { cls:'nt-mkts',  label:'MKTS' },
-  cyber:        { cls:'nt-cyber', label:'CYBER' },
-  energy:       { cls:'nt-energy',label:'ENERGY' },
-  centralbanks: { cls:'nt-cb',    label:'CB' },
-};
-const SENT_WORDS_POS = ['surge','rise','rally','gain','strong','bullish','record','growth','beat','soar','boost','jump','high'];
-const SENT_WORDS_NEG = ['fall','drop','crash','war','attack','sanction','crisis','slump','miss','threat','cut','ban','suspend','collapse','kill','dead','fire'];
-
-function classifySentiment(title) {
-  const t = title.toLowerCase();
-  const pos = SENT_WORDS_POS.some(w => t.includes(w));
-  const neg = SENT_WORDS_NEG.some(w => t.includes(w));
-  if (pos && !neg) return {cls:'sent-pos', label:'BULLISH'};
-  if (neg && !pos) return {cls:'sent-neg', label:'BEARISH'};
-  return {cls:'sent-neu', label:'NEUTRAL'};
-}
-
-function fmtNewsTime(pubDate) {
-  try {
-    const diffMs  = Date.now() - new Date(pubDate).getTime();
-    const diffMin = Math.floor(diffMs / 60000);
-    if (diffMin < 1)    return 'just now';
-    if (diffMin < 60)   return diffMin + 'm ago';
-    if (diffMin < 1440) return Math.floor(diffMin / 60) + 'h ago';
-    return Math.floor(diffMin / 1440) + 'd ago';
-  } catch(e) { return ''; }
+  _intelFeedCache[tab] = { items: all, ts: Date.now() };
+  renderNewsArticles(all, tab);
 }
 
 function renderNewsArticles(articles, tab) {
   const body = document.getElementById('intel-feed-body');
   if (!body) return;
-  const tag = TAG_MAP[tab] || TAG_MAP.geopolitical;
-  const dotColor = {geopolitical:'#ff5c5c',markets:'#f5c842',cyber:'#39ff14',energy:'#ffb332',centralbanks:'#00d4ff'}[tab] || '#00d4ff';
-
-  if (!articles.length) {
-    body.innerHTML = '<div class="news-error">No intel articles found.</div>';
-    return;
-  }
-
-  body.innerHTML = articles.slice(0,25).map(a => {
-    const title   = (a.title || 'Untitled').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    const display = a.source || a.domain || '';
-    const timeStr = fmtNewsTime(a.pubDate);
-    const sent    = classifySentiment(title);
-    return `<a class="news-card" href="${a.url}" target="_blank" rel="noopener">
-      <div class="news-card-dot" style="background:${dotColor};box-shadow:0 0 5px ${dotColor}"></div>
+  if (!articles.length) { body.innerHTML = '<div class="news-error">⚠ Intel feed offline.</div>'; return; }
+  body.innerHTML = articles.slice(0,25).map(a => `
+    <a class="news-card" href="${a.url}" target="_blank" rel="noopener">
+      <div class="news-card-dot" style="background:#00d4ff"></div>
       <div class="news-card-body">
-        <div class="news-headline">${title}</div>
+        <div class="news-headline">${a.title.replace(/</g,'&lt;')}</div>
         <div class="news-meta-row">
-          ${display  ? `<span class="news-domain">${display}</span>`   : ''}
-          ${timeStr  ? `<span class="news-time">${timeStr}</span>`     : ''}
-          <span class="news-tag ${tag.cls}">${tag.label}</span>
-          <span class="news-sentiment ${sent.cls}">${sent.label}</span>
+          <span class="news-domain">${a.source}</span>
+          <span class="news-cred">CRED ${a.cred}</span>
+          <span class="news-tag nt-geo">${tab.toUpperCase()}</span>
         </div>
       </div>
-    </a>`;
-  }).join('');
+    </a>`).join('');
 }
-
-function switchIntelFeed(tab, el) {
-  document.querySelectorAll('.if-tab').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
-  _intelFeedTab = tab;
-  fetchIntelFeed(tab);
-}
+function switchIntelFeed(tab, el) { document.querySelectorAll('.if-tab').forEach(b=>b.classList.remove('active')); el.classList.add('active'); _intelFeedTab = tab; fetchIntelFeed(tab); }
 window.switchIntelFeed = switchIntelFeed;
-
-function refreshIntelFeed() {
-  delete _intelFeedCache[_intelFeedTab];
-  const btn = document.getElementById('if-refresh-btn');
-  if (btn) { btn.classList.add('spinning'); setTimeout(() => btn.classList.remove('spinning'), 1200); }
-  fetchIntelFeed(_intelFeedTab);
-}
+function refreshIntelFeed() { delete _intelFeedCache[_intelFeedTab]; fetchIntelFeed(_intelFeedTab); }
 window.refreshIntelFeed = refreshIntelFeed;
 
-/* ══ Init ══ */
 function initPage() {
   initMap();
+  renderWorldIntelPanels();
   fetchFearGreed();
   bindMarketsPanel();
   renderSPHeatmap();
   updateSessionClock();
   renderFeed('conflicts');
-
-  // Initial global indices (before prices loaded)
   renderGlobalIndices(null);
-
   document.getElementById('online-count').textContent = Math.floor(Math.random() * 60 + 20);
-
-  setInterval(fetchFearGreed,  300000);
-  setInterval(fetchEarthquakes,600000);
   setInterval(updateSessionClock, 1000);
-  setInterval(renderSPHeatmap, 300000);
+  setInterval(fetchFearGreed, 300000);
+  setInterval(fetchEarthquakes, 600000);
 }
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initPage);
-} else {
-  initPage();
-}
+document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', initPage) : initPage();
 </script>
-
 </body>
 </html>
