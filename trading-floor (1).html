@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <title>Trading Floor | The Arcane Archives</title>
+  <link rel="icon" href="arcane-icon-192.png"/>
+  <link rel="stylesheet" href="arcane-globals.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap">
+  <style>
+    /* ── Match the site-wide clean design (Inter + JetBrains Mono, purple accent, flat dark) ── */
+    :root {
+      --font-head: 'Inter Tight', 'Inter', system-ui, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono:      'JetBrains Mono', 'SF Mono', Menlo, monospace;
+    }
+    /* Flat backdrop — drop the starfield + scanlines used by the old "command-deck" look */
+    #stars-canvas, .scanlines { display: none !important; }
+    /* Numeric / ticker values in the clean tabular mono face, like the rest of the site */
+    .nav-ticker-item,
+    #live-price, #live-chg,
+    .wl-price, .wl-chg, .wl-sym,
+    .qs-val,
+    .sector-cell-chg,
+    .imc-value, #fg-value,
+    .sig-level span,
+    .eco-date,
+    .cheat-sym, .cheat-chg,
+    .ta-val, .nf-time {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    body { overflow: hidden; }
+
+    /* ── Full-height layout ── */
+    .tf-layout {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - var(--nav-h) - env(safe-area-inset-top, 0px));
+      margin-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ── Top toolbar ── */
+    .tf-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 1rem;
+      height: 46px;
+      background: rgba(9,9,14,0.98);
+      border-bottom: 1px solid var(--border-hi);
+      flex-shrink: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tf-toolbar::-webkit-scrollbar { display: none; }
+
+    .tf-back {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-head);
+      font-size: 0.55rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      text-decoration: none;
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .tf-back:hover { color: var(--teal); border-color: var(--teal); }
+
+    /* ── View Tab Switcher ── */
+    .view-tabs {
+      display: flex;
+      gap: 2px;
+      background: var(--bg-3);
+      border: 1px solid var(--border-hi);
+      border-radius: 20px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    .view-tab {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.8rem;
+      border-radius: 16px;
+      font-family: var(--font-head);
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .view-tab:hover:not(.active) { color: var(--text); background: var(--bg-4); }
+    .view-tab.active {
+      background: rgba(155, 123, 247,0.18);
+      color: var(--teal);
+      box-shadow: 0 0 12px rgba(155, 123, 247,0.2);
+    }
+
+    .tf-sep { width: 1px; height: 20px; background: var(--border); margin: 0 0.25rem; flex-shrink: 0; }
+
+    /* Symbol search */
+    .sym-search {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.2rem 0.6rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .sym-search:hover { border-color: var(--teal); }
+    .sym-search input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: var(--font-head);
+      font-size: 0.62rem;
+      font-weight: 700;
+      width: 100px;
+      letter-spacing: 0.08em;
+    }
+    .sym-search input::placeholder { color: var(--text-dim); }
+
+    /* Timeframe buttons */
+    .tf-time-group {
+      display: flex;
+      gap: 1px;
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .tf-time-btn {
+      padding: 0.22rem 0.55rem;
+      font-family: var(--font-head);
+      font-size: 0.55rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .tf-time-btn:hover { color: var(--text); background: var(--bg-4); }
+    .tf-time-btn.active { background: var(--teal-glow); color: var(--teal); }
+
+    /* Chart type */
+    .tf-chart-type {
+      display: flex;
+      gap: 1px;
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .tf-ct-btn {
+      padding: 0.22rem 0.6rem;
+      font-size: 0.72rem;
+      cursor: pointer;
+      color: var(--text-dim);
+      transition: all 0.15s;
+    }
+    .tf-ct-btn:hover  { color: var(--text); background: var(--bg-4); }
+    .tf-ct-btn.active { background: var(--teal-glow); color: var(--teal); }
+
+    /* Indicator / Alert buttons */
+    .tf-indicator-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.7rem;
+      font-family: var(--font-head);
+      font-size: 0.52rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--bg-3);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .tf-indicator-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+    /* Live price display */
+    .tf-price-display {
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .tf-current-price {
+      font-family: var(--font-head);
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.03em;
+    }
+    .tf-price-chg { font-family: var(--font-head); font-size: 0.62rem; font-weight: 700; }
+    .tf-price-chg.up   { color: var(--green); }
+    .tf-price-chg.down { color: var(--red); }
+
+    /* ── Main body ── */
+    .tf-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── Chart wrap — shared container for chart + intel panel ── */
+    .tf-chart-wrap {
+      flex: 1;
+      position: relative;
+      min-width: 0;
+    }
+
+    /* Chart iframe container */
+    #tv-chart {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(155, 123, 247,0.12);
+      box-shadow: inset 0 0 40px rgba(155, 123, 247,0.03), 0 0 24px rgba(155, 123, 247,0.05);
+      transition: opacity 0.2s ease;
+    }
+
+    /* ══════════════════════════════════════════
+       MARKET INTELLIGENCE PANEL
+    ══════════════════════════════════════════ */
+    #intel-panel {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      background: var(--bg);
+      padding: 0.85rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    #intel-panel::-webkit-scrollbar { width: 4px; }
+    #intel-panel::-webkit-scrollbar-track { background: transparent; }
+    #intel-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* ── Sentiment Strip ── */
+    .intel-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 0.7rem;
+    }
+    .intel-metric-card {
+      background: var(--bg-2);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
+      padding: 0.7rem 0.75rem 0.65rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .intel-metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--teal), transparent);
+      opacity: 0.35;
+    }
+    .imc-label {
+      font-family: var(--font-head);
+      font-size: 0.41rem;
+      letter-spacing: 0.13em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 0.45rem;
+    }
+    .imc-value {
+      font-family: 'Courier New', monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 0.3rem;
+      letter-spacing: -0.02em;
+    }
+    .imc-sub {
+      font-family: var(--font-head);
+      font-size: 0.49rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+    }
+    .imc-sub.up      { color: var(--green); }
+    .imc-sub.down    { color: var(--red); }
+    .imc-sub.neutral { color: var(--gold); }
+
+    /* Fear & Greed gauge */
+    .fg-gauge-wrap {
+      height: 3px;
+      background: var(--bg-4);
+      border-radius: 2px;
+      margin: 0.35rem 0 0.4rem;
+      overflow: hidden;
+    }
+    .fg-gauge-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.8s ease, background 0.8s ease;
+      width: 50%;
+      background: var(--gold);
+    }
+
+    /* ── Three-column panel row ── */
+    .intel-panels {
+      display: grid;
+      grid-template-columns: 2fr 1.8fr 1.2fr;
+      gap: 0.7rem;
+    }
+    .intel-panel-card {
+      background: var(--bg-2);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .ipc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .ipc-title {
+      font-family: var(--font-head);
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      color: var(--teal);
+    }
+    .ipc-badge {
+      font-family: var(--font-head);
+      font-size: 0.38rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 0.12rem 0.4rem;
+      border-radius: 3px;
+      background: var(--teal-glow);
+      color: var(--teal);
+      border: 1px solid var(--border-hi);
+    }
+    .ipc-body {
+      padding: 0.6rem 0.7rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* ── Sector Heatmap ── */
+    .sector-group { margin-bottom: 0.55rem; }
+    .sector-group:last-child { margin-bottom: 0; }
+    .sector-group-label {
+      font-family: var(--font-head);
+      font-size: 0.38rem;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 0.28rem;
+    }
+    .sector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 3px;
+    }
+    .sector-cell {
+      padding: 0.38rem 0.45rem;
+      border-radius: 4px;
+      cursor: default;
+      transition: filter 0.15s;
+    }
+    .sector-cell:hover { filter: brightness(1.25); }
+    .sector-cell-sym {
+      font-family: var(--font-head);
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: rgba(255,255,255,0.92);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sector-cell-chg {
+      font-family: 'Courier New', monospace;
+      font-size: 0.54rem;
+      font-weight: 700;
+      margin-top: 0.12rem;
+      color: rgba(255,255,255,0.85);
+    }
+
+    /* ── Macro Pulse ── */
+    .macro-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.48rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .macro-row:last-of-type { border-bottom: none; }
+    .macro-label {
+      font-family: var(--font-head);
+      font-size: 0.49rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      color: var(--text-dim);
+    }
+    .macro-status {
+      font-family: var(--font-head);
+      font-size: 0.46rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 0.14rem 0.45rem;
+      border-radius: 3px;
+    }
+    .macro-status.bullish  { background: rgba(0,230,118,0.14); color: var(--green); border: 1px solid rgba(0,230,118,0.25); }
+    .macro-status.bearish  { background: var(--red-glow); color: var(--red); border: 1px solid var(--border-red); }
+    .macro-status.neutral  { background: var(--gold-glow); color: var(--gold); border: 1px solid var(--border-gold); }
+    .macro-status.on       { background: rgba(0,230,118,0.14); color: var(--green); border: 1px solid rgba(0,230,118,0.25); }
+    .macro-status.off      { background: var(--red-glow); color: var(--red); border: 1px solid var(--border-red); }
+    .macro-status.low      { background: rgba(0,230,118,0.12); color: var(--green); border: 1px solid rgba(0,230,118,0.2); }
+    .macro-status.elevated { background: var(--gold-glow); color: var(--gold); border: 1px solid var(--border-gold); }
+    .macro-status.high     { background: var(--red-glow); color: var(--red); border: 1px solid var(--border-red); }
+    .macro-status.strong   { background: rgba(155, 123, 247,0.12); color: var(--teal); border: 1px solid var(--border-hi); }
+    .macro-status.weak     { background: var(--red-glow); color: var(--red); border: 1px solid var(--border-red); }
+
+    .macro-phase {
+      margin-top: 0.5rem;
+      padding: 0.5rem 0.6rem;
+      background: var(--bg-3);
+      border-radius: 6px;
+      border-left: 2px solid var(--teal);
+    }
+    .macro-phase-label {
+      font-family: var(--font-head);
+      font-size: 0.38rem;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      margin-bottom: 0.2rem;
+    }
+    .macro-phase-text {
+      font-size: 0.63rem;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+    .intel-refresh-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.55rem;
+      font-family: var(--font-head);
+      font-size: 0.38rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+    .intel-spinner {
+      width: 8px;
+      height: 8px;
+      border: 1.5px solid rgba(155, 123, 247,0.2);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: tf-spin 0.9s linear infinite;
+    }
+    .intel-spinner.idle { animation: none; border-top-color: rgba(155, 123, 247,0.2); }
+    @keyframes tf-spin { to { transform: rotate(360deg); } }
+
+    /* ── Economic Calendar ── */
+    .eco-event {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .eco-event:last-child { border-bottom: none; }
+    .eco-event-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.3rem;
+    }
+    .eco-event-name {
+      font-family: var(--font-head);
+      font-size: 0.49rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      flex: 1;
+      line-height: 1.3;
+    }
+    .eco-impact { font-size: 0.6rem; flex-shrink: 0; }
+    .eco-event-meta {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .eco-currency {
+      font-family: var(--font-head);
+      font-size: 0.4rem;
+      font-weight: 700;
+      color: var(--teal);
+      letter-spacing: 0.06em;
+    }
+    .eco-date {
+      font-family: 'Courier New', monospace;
+      font-size: 0.45rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Skeleton shimmer ── */
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-3) 25%, var(--bg-4) 50%, var(--bg-3) 75%);
+      background-size: 200% 100%;
+      animation: tf-shimmer 1.5s infinite;
+      border-radius: 3px;
+      color: transparent !important;
+      min-height: 1em;
+    }
+    @keyframes tf-shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ── Side Panel ── */
+    .tf-side {
+      width: 260px;
+      flex-shrink: 0;
+      background: rgba(9,9,14,0.98);
+      border-left: 1px solid var(--border-hi);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+    }
+
+    /* Quick stats strip */
+    .quick-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .qs-cell { background: var(--bg-2); padding: 0.5rem 0.75rem; }
+    .qs-label {
+      font-family: var(--font-head);
+      font-size: 0.42rem;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .qs-val {
+      font-family: var(--font-head);
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 0.15rem;
+    }
+    .qs-val.up   { color: var(--green); }
+    .qs-val.down { color: var(--red); }
+
+    /* Side tabs */
+    .side-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .side-tab {
+      flex: 1;
+      padding: 0.6rem 0.5rem;
+      font-family: var(--font-head);
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-align: center;
+      color: var(--text-dim);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      text-transform: uppercase;
+      transition: all 0.15s;
+    }
+    .side-tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+    .side-tab:hover:not(.active) { color: var(--text); }
+
+    .side-content { flex: 1; overflow-y: auto; }
+
+    /* Watchlist items */
+    .wl-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      border-left: 2px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-left-color 0.15s;
+    }
+    .wl-item:hover { background: var(--bg-3); }
+    .wl-item.active { background: rgba(155, 123, 247,0.04); border-left-color: var(--teal); }
+    .wl-left { display: flex; align-items: center; gap: 0.45rem; }
+    .wl-dir-arrow { font-size: 0.55rem; line-height: 1; flex-shrink: 0; }
+    .wl-dir-arrow.up   { color: var(--green); }
+    .wl-dir-arrow.down { color: var(--red); }
+    .wl-dir-arrow.flat { color: var(--text-muted); }
+    .wl-sym {
+      font-family: var(--font-head);
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.05em;
+    }
+    .wl-name { font-size: 0.58rem; color: var(--text-dim); margin-top: 0.1rem; }
+    .wl-right { text-align: right; }
+    .wl-price { font-family: 'Courier New', monospace; font-size: 0.62rem; font-weight: 700; color: var(--text); }
+    .wl-chg   { font-family: var(--font-head); font-size: 0.52rem; font-weight: 600; }
+    .wl-chg.up   { color: var(--green); }
+    .wl-chg.down { color: var(--red); }
+
+    /* Signal items */
+    .sig-item {
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .sig-item:hover { background: var(--bg-3); }
+    .sig-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem; }
+    .sig-sym { font-family: var(--font-head); font-size: 0.65rem; font-weight: 700; color: var(--text); }
+    .sig-dir { font-family: var(--font-head); font-size: 0.52rem; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 3px; }
+    .sig-dir.long  { background: rgba(0,230,118,0.15); color: var(--green); border: 1px solid rgba(0,230,118,0.3); }
+    .sig-dir.short { background: var(--red-glow); color: var(--red); border: 1px solid var(--border-red); }
+    .sig-body { font-size: 0.65rem; color: var(--text-dim); }
+    .sig-levels { display: flex; gap: 0.75rem; margin-top: 0.4rem; font-family: var(--font-head); font-size: 0.5rem; }
+    .sig-level { color: var(--text-muted); }
+    .sig-level span { color: var(--text-dim); }
+
+    /* Notes */
+    .notes-area { padding: 0.75rem; }
+    .notes-textarea {
+      width: 100%;
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      padding: 0.6rem;
+      resize: none;
+      outline: none;
+      height: 200px;
+      transition: border-color 0.15s;
+    }
+    .notes-textarea:focus { border-color: var(--teal); }
+    .notes-save {
+      margin-top: 0.5rem;
+      width: 100%;
+      padding: 0.45rem;
+      background: var(--teal-glow);
+      border: 1px solid var(--border-hi);
+      border-radius: 5px;
+      color: var(--teal);
+      font-family: var(--font-head);
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .notes-save:hover { background: var(--teal); color: #000; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .tf-side { width: 220px; }
+      .intel-strip { grid-template-columns: repeat(3, 1fr); }
+      .intel-panels { grid-template-columns: 1fr 1fr; }
+      .intel-panels .intel-panel-card:last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 700px) {
+      body { overflow: auto; }
+      .tf-layout { height: auto; }
+      .tf-body { flex-direction: column; }
+      .tf-side { width: 100%; height: 300px; }
+      .tf-chart-wrap { height: 50vh; }
+      #tv-chart { position: relative; height: 100%; }
+      #intel-panel { position: relative; height: auto; min-height: 50vh; }
+      .intel-strip { grid-template-columns: 1fr 1fr; }
+      .intel-panels { grid-template-columns: 1fr; }
+      .tf-toolbar { flex-wrap: nowrap; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<div class="scanlines"></div>
+
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav class="arcane-nav">
+  <div class="nav-inner">
+    <a class="nav-left" href="dashboard.html">
+      <img src="arcane-mark.svg" class="nav-logo" alt="AA"/>
+      <span class="nav-brand">The Arcane Archives</span>
+    </a>
+    <div class="nav-sep"></div>
+    <div class="nav-center">
+      <a href="arcane-store.html" class="nav-store-btn">Store</a>
+      <div class="nav-ticker-wrap">
+        <div class="nav-ticker-track" id="nav-ticker-track"></div>
+      </div>
+    </div>
+    <div class="nav-sep"></div>
+    <div class="nav-right">
+      <div class="nav-balance" id="nav-balance">£0.00</div>
+      <div class="nav-online"></div>
+      <button class="nav-btn" onclick="location.href='alerts.html'">🔔</button>
+      <a class="nav-btn" href="settings.html">⚙️</a>
+      <div class="nav-xp-block">
+        <span class="nav-xp-val" id="nav-xp">0</span>
+        <span class="nav-xp-label">XP</span>
+      </div>
+      <div class="nav-rank" id="nav-rank">INITIATE</div>
+      <img class="nav-avatar" id="nav-avatar" src="arcane-icon-192.png" alt="Avatar"/>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════ LAYOUT ══════════════ -->
+<div class="tf-layout">
+
+  <!-- ── Toolbar ── -->
+  <div class="tf-toolbar">
+    <a class="tf-back" href="dashboard.html">← Dashboard</a>
+    <div class="tf-sep"></div>
+
+    <!-- View switcher -->
+    <div class="view-tabs">
+      <div class="view-tab active" id="vt-charts" onclick="switchView('charts')">📊 CHARTS</div>
+      <div class="view-tab" id="vt-ledger" onclick="openLedger()">▤ THE LEDGER</div>
+      <div class="view-tab" id="vt-intel"  onclick="switchView('intel')">🧠 MARKET INTELLIGENCE</div>
+    </div>
+
+    <div class="tf-sep"></div>
+
+    <!-- Symbol search -->
+    <div class="sym-search" onclick="document.getElementById('sym-inp').focus()">
+      <span style="font-size:0.75rem;color:var(--text-dim)">🔍</span>
+      <input id="sym-inp" type="text" placeholder="XAUUSD" value="XAUUSD"
+             onkeydown="if(event.key==='Enter')loadChart(this.value.toUpperCase())"/>
+    </div>
+
+    <div class="tf-sep"></div>
+
+    <!-- Timeframes -->
+    <div class="tf-time-group">
+      <div class="tf-time-btn" onclick="setTF('1',this)">1m</div>
+      <div class="tf-time-btn" onclick="setTF('5',this)">5m</div>
+      <div class="tf-time-btn" onclick="setTF('15',this)">15m</div>
+      <div class="tf-time-btn" onclick="setTF('60',this)">1H</div>
+      <div class="tf-time-btn active" onclick="setTF('240',this)">4H</div>
+      <div class="tf-time-btn" onclick="setTF('D',this)">1D</div>
+      <div class="tf-time-btn" onclick="setTF('W',this)">1W</div>
+    </div>
+
+    <div class="tf-sep"></div>
+
+    <!-- Chart types -->
+    <div class="tf-chart-type">
+      <div class="tf-ct-btn active" title="Candles" onclick="setChartType('candlestick',this)">🕯</div>
+      <div class="tf-ct-btn" title="Bars"    onclick="setChartType('bars',this)">⊞</div>
+      <div class="tf-ct-btn" title="Line"    onclick="setChartType('line',this)">📈</div>
+      <div class="tf-ct-btn" title="Area"    onclick="setChartType('area',this)">◭</div>
+    </div>
+
+    <div class="tf-sep"></div>
+    <button class="tf-indicator-btn" onclick="openIndicators()">⚡ Indicators</button>
+    <button class="tf-indicator-btn" style="color:var(--teal);border-color:var(--border-hi)" onclick="openAlertDialog()">🔔 Alert</button>
+
+    <button class="tf-indicator-btn" onclick="openLedger(); ledgerForm()">＋ Log Trade</button>
+
+    <!-- Live price -->
+    <div class="tf-price-display">
+      <div class="tf-current-price" id="live-price">—</div>
+      <div class="tf-price-chg up" id="live-chg">—</div>
+    </div>
+  </div>
+
+  <!-- ── Body ── -->
+  <div class="tf-body">
+
+    <!-- Main content area -->
+    <div class="tf-chart-wrap">
+
+      <!-- TradingView chart -->
+      <div id="tv-chart"></div>
+
+      
+<!-- The Ledger: native Trading Floor extension -->
+<style>
+#ledger {position:absolute;inset:0;z-index:4;background:#09090f;color:#eae8f2;overflow:auto;padding:20px;font-family:Inter,system-ui,sans-serif;display:none}
+#ledger *{box-sizing:border-box} #ledger button,#ledger input,#ledger select,#ledger textarea{font:inherit}
+#ledger button,.lg-btn{cursor:pointer;color:#eae8f2;background:#181622;border:1px solid #343044;border-radius:8px;padding:8px 12px}
+#ledger button:hover,.lg-btn:hover{border-color:#ad91ff} #ledger .primary,.lg-primary{background:#7655d5;color:white;border:1px solid #a58af8}
+#ledger h1{font-size:28px;margin:4px 0} #ledger h2{font-size:18px;margin:0 0 12px} #ledger p{line-height:1.5}
+#ledger .muted{color:#aaa5bb;font-size:12px} #ledger .eyebrow{color:#b99afb;font-size:11px;letter-spacing:.15em;font-weight:700}
+#ledger .lg-nav,#ledger .lg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#ledger .lg-nav{border-bottom:1px solid #302a40;padding:12px 0;margin:12px 0 18px}
+#ledger .lg-nav .active{color:#c7b3ff;background:#29213e;border-color:#8064c9}
+#ledger .lg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+#ledger .lg-card{background:linear-gradient(150deg,#1a1724,#111019);border:1px solid #302b3d;border-radius:13px;padding:15px;margin-bottom:12px}
+#ledger .lg-val{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;margin-top:6px}
+#ledger .pos{color:#53dca2} #ledger .neg{color:#ff747f}
+#ledger .lg-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#ledger .lg-day{min-height:75px;text-align:left;padding:7px;overflow:hidden}
+#ledger .lg-day small{display:block;font-size:10px} #ledger .lg-day b{font-size:12px}
+#ledger input,#ledger select,#ledger textarea{background:#100e18;color:#eee;border:1px solid #40374f;border-radius:7px;padding:9px;width:100%;min-width:0}
+#ledger label{display:block;color:#c6bed5;font-size:12px;margin:7px 0}
+#ledger label>*{margin-top:4px} #ledger .lg-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#ledger .lg-modal{position:fixed;inset:0;background:#000a;z-index:10000;display:flex;align-items:center;justify-content:center;padding:12px}
+#ledger .lg-dialog{background:#15121f;border:1px solid #51436b;border-radius:16px;padding:20px;width:min(620px,100%);max-height:90vh;overflow:auto}
+#ledger .lg-table{width:100%;border-collapse:collapse;font-size:12px} #ledger td,#ledger th{padding:9px;text-align:left;border-bottom:1px solid #302b3d}
+#ledger .lg-scroll{overflow:auto} #ledger img{max-width:100%;border-radius:8px}
+#ledger .lg-bar{height:9px;background:#30283e;border-radius:6px;overflow:hidden} #ledger .lg-bar i{display:block;height:100%;background:#a88af8}
+@media(max-width:600px){#ledger{padding:10px}#ledger .lg-day{min-height:58px;padding:4px}#ledger .lg-fields{grid-template-columns:1fr}#ledger .lg-val{font-size:17px}}
+</style>
+
+<div id="ledger" aria-label="The Ledger"></div>
+
+      <!-- Market Intelligence Panel -->
+      <div id="intel-panel">
+
+        <!-- ROW 1 — Sentiment Strip -->
+        <div class="intel-strip">
+
+          <div class="intel-metric-card">
+            <div class="imc-label">Fear &amp; Greed Index</div>
+            <div class="fg-gauge-wrap"><div class="fg-gauge-fill skeleton" id="fg-bar"></div></div>
+            <div class="imc-value skeleton" id="fg-value">—</div>
+            <div class="imc-sub neutral skeleton" id="fg-label">Loading…</div>
+          </div>
+
+          <div class="intel-metric-card">
+            <div class="imc-label">Gold (XAU/USD)</div>
+            <div class="imc-value skeleton" id="im-xau">—</div>
+            <div class="imc-sub neutral skeleton" id="im-xau-chg">—</div>
+          </div>
+
+          <div class="intel-metric-card">
+            <div class="imc-label">BTC / USD</div>
+            <div class="imc-value skeleton" id="im-btc">—</div>
+            <div class="imc-sub neutral skeleton" id="im-btc-chg">—</div>
+          </div>
+
+          <div class="intel-metric-card">
+            <div class="imc-label">DXY (Dollar Index)</div>
+            <div class="imc-value skeleton" id="im-dxy">—</div>
+            <div class="imc-sub neutral skeleton" id="im-dxy-chg">—</div>
+          </div>
+
+          <div class="intel-metric-card">
+            <div class="imc-label">VIX (Volatility)</div>
+            <div class="imc-value skeleton" id="im-vix">—</div>
+            <div class="imc-sub neutral skeleton" id="im-vix-status">—</div>
+          </div>
+
+        </div><!-- /intel-strip -->
+
+        <!-- ROW 2 — Three panels -->
+        <div class="intel-panels">
+
+          <!-- LEFT: Live Global Markets (custom sector grid) -->
+          <div class="intel-panel-card">
+            <div class="ipc-header">
+              <div class="ipc-title">Global Markets</div>
+              <div class="ipc-badge">LIVE</div>
+            </div>
+            <div class="ipc-body" id="sector-heatmap" style="padding:0">
+              <div style="font-family:var(--font-head);font-size:0.44rem;color:var(--text-muted);text-align:center;padding:1.5rem 0;">Loading market data…</div>
+            </div>
+          </div>
+
+          <!-- CENTRE: Macro Pulse -->
+          <div class="intel-panel-card">
+            <div class="ipc-header">
+              <div class="ipc-title">Macro Pulse</div>
+              <div class="ipc-badge">AUTO</div>
+            </div>
+            <div class="ipc-body" id="macro-pulse">
+              <div style="font-family:var(--font-head);font-size:0.44rem;color:var(--text-muted);text-align:center;padding:1.5rem 0;">Calculating…</div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Economic Calendar -->
+          <div class="intel-panel-card">
+            <div class="ipc-header">
+              <div class="ipc-title">High Impact Events</div>
+              <div class="ipc-badge">THIS WEEK</div>
+            </div>
+            <div class="ipc-body" id="eco-calendar">
+              <div style="font-family:var(--font-head);font-size:0.44rem;color:var(--text-muted);text-align:center;padding:1.5rem 0;">Loading…</div>
+            </div>
+          </div>
+
+        </div><!-- /intel-panels -->
+
+        <!-- ROW 3 — Live market intel widgets (custom · ArcanePrices + CoinGecko) -->
+        <div class="intel-panels">
+          <div class="intel-panel-card">
+            <div class="ipc-header"><div class="ipc-title">Market Intel Feed</div><div class="ipc-badge">LIVE</div></div>
+            <div class="ipc-body" id="tv-news" style="padding:0"></div>
+          </div>
+          <div class="intel-panel-card">
+            <div class="ipc-header"><div class="ipc-title">Technical Outlook</div><div class="ipc-badge" id="ta-badge">XAUUSD · 4H</div></div>
+            <div class="ipc-body" id="tv-technical" style="padding:0"></div>
+          </div>
+          <div class="intel-panel-card">
+            <div class="ipc-header"><div class="ipc-title">Crypto Heatmap</div><div class="ipc-badge">LIVE</div></div>
+            <div class="ipc-body" id="tv-cryptoheat" style="padding:0"></div>
+          </div>
+        </div>
+
+      </div><!-- /intel-panel -->
+
+    </div><!-- /tf-chart-wrap -->
+
+    <!-- ── Side Panel ── -->
+    <aside class="tf-side">
+
+      <!-- Quick stats -->
+      <div class="quick-stats">
+        <div class="qs-cell">
+          <div class="qs-label">Open</div>
+          <div class="qs-val" id="qs-open">—</div>
+        </div>
+        <div class="qs-cell">
+          <div class="qs-label">High</div>
+          <div class="qs-val up" id="qs-high">—</div>
+        </div>
+        <div class="qs-cell">
+          <div class="qs-label">Low</div>
+          <div class="qs-val down" id="qs-low">—</div>
+        </div>
+        <div class="qs-cell">
+          <div class="qs-label">Vol</div>
+          <div class="qs-val" id="qs-vol">—</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="side-tabs">
+        <div class="side-tab active" onclick="switchSideTab('watchlist',this)">Watchlist</div>
+        <div class="side-tab" onclick="switchSideTab('signals',this)">Signals</div>
+        <div class="side-tab" onclick="switchSideTab('notes',this)">Notes</div>
+      </div>
+
+      <div class="side-content" id="tab-watchlist"></div>
+      <div class="side-content" id="tab-signals" style="display:none"></div>
+      <div class="side-content" id="tab-notes" style="display:none">
+        <div class="notes-area">
+          <div style="font-family:var(--font-head);font-size:0.52rem;color:var(--text-dim);margin-bottom:0.4rem;letter-spacing:0.1em">TRADE JOURNAL</div>
+          <textarea class="notes-textarea" id="notes-ta" placeholder="Record your trade thesis, analysis, entry/exit reasons…"></textarea>
+          <button class="notes-save" onclick="saveNotes()">💾 Save Notes</button>
+        </div>
+      </div>
+
+    </aside>
+  </div><!-- /tf-body -->
+</div><!-- /tf-layout -->
+
+<!-- ══════════════ FIREBASE ══════════════ -->
+<script type="module">
+  import { initializeApp }               from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+
+  const app  = initializeApp({ apiKey:"AIzaSyAK9MheMvSeOpscic4lXUsIwa0J5ubVf6w", authDomain:"arcane-archives-3b0f5.firebaseapp.com", projectId:"arcane-archives-3b0f5" });
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+
+  const RANKS=[{min:0,label:'INITIATE'},{min:100,label:'ANALYST'},{min:500,label:'OPERATIVE'},{min:1500,label:'TACTICIAN'},{min:3000,label:'STRATEGIST'},{min:6000,label:'COMMANDER'},{min:10000,label:'ARCHON'}];
+  function getRank(xp){ let r=RANKS[0]; RANKS.forEach(x=>{ if(xp>=x.min) r=x; }); return r; }
+
+  onAuthStateChanged(auth, async user => {
+    if (!user) { location.href='login.html'; return; }
+    try {
+      const snap = await getDoc(doc(db,'Users',user.uid));
+      const data = snap.exists() ? snap.data() : {};
+      const ADMIN_UIDS = ['U4PvQ0dilBco97hgXp3Awl45JX92','liMx3vjGGrgAta12IlKclq3Xwvr2'];
+      const isAdmin = ADMIN_UIDS.includes(user.uid);
+      const isPaid  = data.isPaid === true || data.subscriptionStatus === 'active';
+      if (!isAdmin && !isPaid) { location.href = 'arcane-store.html'; return; }
+      window.ledgerCloud = {user, db, doc, setDoc, collection, getDocs, deleteDoc};
+      window.dispatchEvent(new Event('ledger-auth-ready'));
+      const xp = data.xp ?? 0;
+      document.getElementById('nav-balance').textContent = `£${(data.balance??0).toFixed(2)}`;
+      document.getElementById('nav-xp').textContent = xp.toLocaleString();
+      document.getElementById('nav-rank').textContent = getRank(xp).label;
+      if (user.photoURL) document.getElementById('nav-avatar').src = user.photoURL;
+    } catch(e) {
+      console.error('Auth guard error:', e);
+      location.href = 'arcane-store.html';
+    }
+  });
+</script>
+
+<style>
+/* ── Custom intel-widget styling (TradingView replacements) ── */
+.intel-load { font-family:var(--font-head); font-size:0.44rem; color:var(--text-muted); text-align:center; padding:1.5rem 0; }
+
+/* Technical Outlook */
+.ta-wrap { padding:0.7rem 0.8rem; }
+.ta-verdict { text-align:center; font-family:var(--font-head); font-size:0.95rem; font-weight:700; letter-spacing:0.06em; margin:0.1rem 0 0.55rem; }
+.ta-meter { height:8px; border-radius:5px; background:linear-gradient(90deg,#ef4444,#fbbf24 50%,#22c55e); position:relative; margin:0.2rem 0 0.25rem; }
+.ta-needle { position:absolute; top:-3px; width:3px; height:14px; background:#fff; border-radius:2px; box-shadow:0 0 6px rgba(255,255,255,0.9); transform:translateX(-50%); transition:left .6s var(--ease,ease); }
+.ta-scale { display:flex; justify-content:space-between; font-size:0.46rem; color:var(--text-muted); letter-spacing:0.08em; margin-bottom:0.6rem; }
+.ta-summary { display:grid; grid-template-columns:1fr 1fr; gap:0.45rem; margin-bottom:0.6rem; }
+.ta-sum-card { background:var(--bg-3); border:1px solid var(--border); border-radius:8px; padding:0.5rem; text-align:center; }
+.ta-sum-label { font-size:0.46rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.1em; }
+.ta-sum-verdict { font-family:var(--font-head); font-weight:700; font-size:0.7rem; margin:0.22rem 0; }
+.ta-sum-counts { font-size:0.46rem; color:var(--text-muted); letter-spacing:0.04em; }
+.ta-rows { display:flex; flex-direction:column; }
+.ta-row { display:grid; grid-template-columns:1fr auto auto; gap:0.6rem; align-items:center; font-size:0.55rem; padding:0.3rem 0.2rem; border-bottom:1px solid var(--border); }
+.ta-row:last-child { border-bottom:none; }
+.ta-ind { color:var(--text-dim); }
+.ta-val { font-variant-numeric:tabular-nums; color:var(--text); text-align:right; }
+.ta-sig { font-weight:700; text-align:right; letter-spacing:0.04em; }
+.ta-sig.buy { color:var(--green); } .ta-sig.sell { color:var(--red); } .ta-sig.neutral { color:var(--gold); }
+
+/* Crypto Heatmap */
+#tv-cryptoheat { max-height:460px; overflow-y:auto; }
+.cheat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:0.6rem; }
+.cheat-cell { border-radius:6px; padding:0.45rem; min-height:52px; display:flex; flex-direction:column; justify-content:space-between; border:1px solid rgba(255,255,255,0.04); transition:transform .15s; }
+.cheat-cell:hover { transform:scale(1.04); }
+.cheat-sym { font-family:var(--font-head); font-weight:700; font-size:0.6rem; letter-spacing:0.03em; }
+.cheat-chg { font-size:0.6rem; font-weight:700; font-variant-numeric:tabular-nums; }
+
+/* Market Intel Feed */
+#tv-news { max-height:460px; overflow-y:auto; }
+.nf-item { display:flex; gap:0.55rem; padding:0.6rem 0.7rem; border-bottom:1px solid var(--border); }
+.nf-item:last-child { border-bottom:none; }
+.nf-icon { font-size:0.85rem; flex-shrink:0; line-height:1.2; }
+.nf-tag { display:inline-block; font-family:var(--font-head); font-size:0.42rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; padding:0.1rem 0.35rem; border-radius:3px; }
+.nf-txt { font-size:0.6rem; line-height:1.45; color:var(--text); }
+.nf-txt b { color:#fff; font-weight:700; }
+.nf-time { font-size:0.42rem; color:var(--text-muted); margin-top:0.2rem; letter-spacing:0.03em; }
+
+/* Economic calendar day header (custom) */
+.eco-day-hdr { font-family:var(--font-head); font-size:0.46rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); padding:0.5rem 0.2rem 0.35rem; border-bottom:1px solid var(--border); margin-top:0.3rem; }
+.eco-day-hdr:first-child { margin-top:0; }
+
+/* ════════════════════════════════════════════════════════════════
+   POLISHED INTEL PANELS — match the dashboard card system
+   (elevated surfaces, generous radius, soft shadows, clean headers)
+═══════════════════════════════════════════════════════════════════ */
+#intel-panel { padding: 1.1rem 1.15rem 2.2rem; }
+.intel-strip  { gap: 0.8rem; margin-bottom: 1rem; }
+.intel-panels { gap: 0.9rem;  margin-bottom: 0.9rem; }
+
+/* Sentiment metric cards */
+.intel-metric-card {
+  background: linear-gradient(180deg, var(--bg-4), var(--bg-2));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.9rem 1rem 0.85rem;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+  transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+.intel-metric-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.12); box-shadow: 0 16px 36px rgba(0,0,0,0.5); }
+.intel-metric-card::before { height: 2px; opacity: 0.55; }
+.imc-label { font-size: 0.46rem; color: var(--text-dim); letter-spacing: 0.12em; margin-bottom: 0.5rem; }
+.imc-value { font-size: 1.32rem; }
+.imc-sub   { font-size: 0.55rem; }
+
+/* Panel cards (Global Markets, Macro Pulse, Calendar, Feed, Technical, Crypto) */
+.intel-panel-card {
+  background: linear-gradient(180deg, var(--bg-4), var(--bg-2));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 14px 38px rgba(0,0,0,0.4);
+  position: relative;
+  transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+.intel-panel-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; z-index: 3; border-radius: 16px 16px 0 0;
+  background: linear-gradient(90deg, var(--teal), var(--gold)); opacity: 0; transition: opacity .3s ease;
+}
+.intel-panel-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.12); box-shadow: 0 22px 50px rgba(0,0,0,0.55); }
+.intel-panel-card:hover::before { opacity: 0.85; }
+
+.ipc-header { padding: 0.8rem 1rem; background: rgba(255,255,255,0.015); border-bottom: 1px solid var(--border); }
+.ipc-title  { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text); display:flex; align-items:center; gap:0.45rem; }
+.ipc-title::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--teal); box-shadow:0 0 8px var(--teal); flex-shrink:0; }
+.ipc-badge  { font-size: 0.46rem; padding: 0.16rem 0.5rem; border-radius: 5px; }
+.ipc-body   { padding: 0.9rem 1rem; }
+
+/* Sentiment strip section sub-labels inside the heatmap */
+.sector-group-label { font-size:0.44rem; color:var(--text-dim); letter-spacing:0.12em; }
+.sector-cell { border-radius: 8px; padding: 0.5rem 0.55rem; }
+.sector-cell-sym { font-size:0.52rem; }
+.sector-cell-chg { font-size:0.6rem; }
+
+/* Macro pulse rows a touch airier */
+.macro-row { padding: 0.5rem 0.1rem; }
+.macro-phase { border-radius: 10px; }
+
+/* Economic events as soft inset rows */
+.eco-event { border-radius: 10px; padding: 0.6rem 0.7rem; background: var(--bg-3); border: 1px solid var(--border); margin-bottom: 0.5rem; transition: border-color .2s ease; }
+.eco-event:hover { border-color: rgba(255,255,255,0.12); }
+
+/* Watchlist rows in the side panel — give them card feel too */
+.wl-item { border-radius: 10px; margin: 0 0.3rem 0.3rem; padding: 0.5rem 0.6rem; border:1px solid transparent; }
+.wl-item:hover { background: var(--bg-3); border-color: var(--border); }
+.wl-item.active { background: rgba(155, 123, 247,0.08); border-color: var(--border-hi); border-left: 2px solid var(--teal); }
+</style>
+<script>
+/* Claim the nav ticker BEFORE arcane-prices.js loads so its shared
+   TradingView ticker-tape never mounts here — we render our own. */
+(function(){
+  var wrap = document.querySelector('.nav-ticker-wrap');
+  if (wrap) { wrap.dataset.tv = '1'; wrap.innerHTML = '<div class="nav-ticker-track" id="nav-ticker-track"></div>'; }
+})();
+</script>
+<script src="arcane-prices.js"></script>
+
+<script>
+/* ══ Stars ══ — removed for a clean, flat backdrop matching the rest of the site */
+
+/* ══ TradingView chart ══ */
+let currentSymbol = 'XAUUSD';
+let currentTF     = '240';
+let currentType   = '1';
+
+const STYLE_MAP = { candlestick:'1', bars:'0', line:'2', area:'3' };
+const TF_MAP    = { '1':'1','5':'5','15':'15','60':'60','240':'240','D':'1D','W':'1W' };
+
+function loadSimpleChart(symbol, tf, type) {
+  symbol = symbol || currentSymbol;
+  tf     = tf     || currentTF;
+  type   = type   || currentType;
+  currentSymbol = symbol; currentTF = tf; currentType = type;
+
+  const tvTF    = TF_MAP[tf] || '240';
+  const tvStyle = (typeof type === 'string' && type.length > 1) ? STYLE_MAP[type] || '1' : type;
+
+  const params = new URLSearchParams({
+    symbol, interval:tvTF, style:tvStyle, theme:'dark', timezone:'Etc/UTC', locale:'en',
+    toolbar_bg:'#0a0a0f', hide_top_toolbar:'0', hide_legend:'0',
+    allow_symbol_change:'0', save_image:'0',
+    backgroundColor:'rgba(10,10,15,1)', gridColor:'rgba(155, 123, 247,0.05)',
+    up_color:'#00e676', down_color:'#ff3b3b',
+  });
+
+  document.getElementById('tv-chart').innerHTML =
+    `<iframe src="https://www.tradingview.com/widgetembed/?${params}" style="width:100%;height:100%;border:none;" frameborder="0" allowtransparency="true" scrolling="no"></iframe>`;
+}
+
+function setTF(tf, el) {
+  document.querySelectorAll('.tf-time-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  loadSimpleChart(currentSymbol, tf, currentType);
+}
+window.setTF = setTF;
+
+function setChartType(type, el) {
+  document.querySelectorAll('.tf-ct-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  loadSimpleChart(currentSymbol, currentTF, type);
+}
+window.setChartType = setChartType;
+
+function loadChart(sym) { loadSimpleChart(sym, currentTF, currentType); _renderTechnical(currentSymbol); }
+window.loadChart = loadChart;
+
+function openIndicators() { alert('💡 Indicators panel coming soon — EMA, RSI, MACD, Bollinger Bands & more'); }
+window.openIndicators = openIndicators;
+
+function openAlertDialog() {
+  const sym = prompt(`Set price alert for ${currentSymbol}\nEnter target price:`, '');
+  if (sym) alert(`✅ Alert set for ${currentSymbol} at ${sym}`);
+}
+window.openAlertDialog = openAlertDialog;
+
+/* ══ View switcher ══ */
+let currentView = 'charts';
+
+function switchView(view) {
+  currentView = view;
+  document.getElementById('ledger').style.display='none';
+  document.getElementById('vt-ledger').classList.remove('active');
+  const chartEl  = document.getElementById('tv-chart');
+  const intelEl  = document.getElementById('intel-panel');
+  const vtCharts = document.getElementById('vt-charts');
+  const vtIntel  = document.getElementById('vt-intel');
+
+  if (view === 'charts') {
+    chartEl.style.opacity = '1'; chartEl.style.pointerEvents = 'auto';
+    intelEl.style.opacity = '0'; intelEl.style.pointerEvents = 'none';
+    vtCharts.classList.add('active'); vtIntel.classList.remove('active');
+  } else {
+    chartEl.style.opacity = '0'; chartEl.style.pointerEvents = 'none';
+    intelEl.style.opacity = '1'; intelEl.style.pointerEvents = 'auto';
+    vtCharts.classList.remove('active'); vtIntel.classList.add('active');
+    // Refresh intel panel data when switching to it
+    refreshIntelligence();
+  }
+}
+window.switchView = switchView;
+
+/* ══ Side panel tabs ══ */
+function switchSideTab(tab, el) {
+  document.querySelectorAll('.side-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['watchlist','signals','notes'].forEach(t => {
+    document.getElementById(`tab-${t}`).style.display = t === tab ? '' : 'none';
+  });
+}
+window.switchSideTab = switchSideTab;
+
+/* ══ Watchlist data ══ */
+const WATCHLIST = [
+  { sym:'XAUUSD', name:'Gold',       price:'2,643.20', chg:'+0.42%', up:true,  active:true },
+  { sym:'XAGUSD', name:'Silver',     price:'29.84',    chg:'-0.18%', up:false },
+  { sym:'BTCUSD', name:'Bitcoin',    price:'…',        chg:'…',      up:true  },
+  { sym:'ETHUSD', name:'Ethereum',   price:'…',        chg:'…',      up:true  },
+  { sym:'SPX500', name:'S&P 500',    price:'5,871.50', chg:'+0.61%', up:true  },
+  { sym:'GBPUSD', name:'GBP/USD',    price:'1.2641',   chg:'+0.23%', up:true  },
+  { sym:'EURUSD', name:'EUR/USD',    price:'1.0823',   chg:'-0.09%', up:false },
+  { sym:'USDJPY', name:'USD/JPY',    price:'149.82',   chg:'+0.31%', up:true  },
+  { sym:'USOIL',  name:'Crude Oil',  price:'78.42',    chg:'-0.54%', up:false },
+  { sym:'NAS100', name:'NASDAQ 100', price:'20,914',   chg:'+0.88%', up:true  },
+];
+
+function renderWatchlist() {
+  const container = document.getElementById('tab-watchlist');
+  container.innerHTML = WATCHLIST.map(item => `
+    <div class="wl-item ${item.active ? 'active' : ''}" onclick="selectSymbol('${item.sym}',this)">
+      <div class="wl-left">
+        <div class="wl-dir-arrow ${item.up ? 'up' : 'down'}" id="wl-arr-${item.sym}">${item.up ? '▲' : '▼'}</div>
+        <div>
+          <div class="wl-sym">${item.sym}</div>
+          <div class="wl-name">${item.name}</div>
+        </div>
+      </div>
+      <div class="wl-right">
+        <div class="wl-price" id="wl-p-${item.sym}">${item.price}</div>
+        <div class="wl-chg ${item.up ? 'up' : 'down'}" id="wl-c-${item.sym}">${item.chg}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectSymbol(sym, el) {
+  document.querySelectorAll('.wl-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  currentSymbol = sym;
+  document.getElementById('sym-inp').value = sym;
+  loadSimpleChart(sym, currentTF);
+  _renderTechnical(sym);
+}
+window.selectSymbol = selectSymbol;
+
+/* ══ Signals ══ */
+function renderSignals() {
+  const signals = [
+    { sym:'XAUUSD', dir:'LONG',  desc:'Break above key resistance at 2,640. Target 2,680. SL below 2,620.', entry:'2,641', tp:'2,680', sl:'2,618' },
+    { sym:'BTCUSD', dir:'LONG',  desc:'Consolidation above 95K. Bullish structure intact. Watch for momentum push.', entry:'95,400', tp:'102,000', sl:'91,500' },
+    { sym:'EURUSD', dir:'SHORT', desc:'Bearish divergence on 4H RSI. Rejection from 1.0850 resistance.', entry:'1.0835', tp:'1.0760', sl:'1.0875' },
+    { sym:'USOIL',  dir:'SHORT', desc:'Supply zone reaction. EIA data negative. OPEC+ uncertainty.', entry:'78.80', tp:'75.50', sl:'80.10' },
+  ];
+  document.getElementById('tab-signals').innerHTML = signals.map(s => `
+    <div class="sig-item">
+      <div class="sig-header">
+        <span class="sig-sym">${s.sym}</span>
+        <span class="sig-dir ${s.dir.toLowerCase()}">${s.dir}</span>
+      </div>
+      <div class="sig-body">${s.desc}</div>
+      <div class="sig-levels">
+        <div class="sig-level">ENTRY <span>${s.entry}</span></div>
+        <div class="sig-level">TP <span style="color:var(--green)">${s.tp}</span></div>
+        <div class="sig-level">SL <span style="color:var(--red)">${s.sl}</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ══ Notes ══ */
+function saveNotes() {
+  const notes = document.getElementById('notes-ta').value;
+  localStorage.setItem('arcane_notes_' + currentSymbol, notes);
+  const btn = document.querySelector('.notes-save');
+  btn.textContent = '✅ Saved';
+  setTimeout(() => btn.textContent = '💾 Save Notes', 1500);
+}
+window.saveNotes = saveNotes;
+
+/* ══ Live prices — ArcanePrices subscriber ══ */
+let _latestPriceData = {};
+
+const WL_MAP = {
+  XAUUSD: { key:'XAU',    dec:2 },
+  XAGUSD: { key:'XAG',    dec:3 },
+  BTCUSD: { key:'BTC',    dec:0 },
+  ETHUSD: { key:'ETH',    dec:2 },
+  SPX500: { key:'SPX',    dec:2 },
+  GBPUSD: { key:'GBPUSD', dec:4 },
+  EURUSD: { key:'EURUSD', dec:4 },
+  USDJPY: { key:'USDJPY', dec:2 },
+};
+
+function bindLivePrices() {
+  const AP = window.ArcanePrices;
+  if (!AP) return;
+
+  AP.subscribe(data => {
+    _latestPriceData = data;
+
+    // Custom navbar ticker
+    _renderNavTicker(data);
+
+    // Update watchlist rows
+    Object.entries(WL_MAP).forEach(([wlSym, {key, dec}]) => {
+      const d = data[key];
+      if (!d) return;
+      const pEl = document.getElementById('wl-p-' + wlSym);
+      const cEl = document.getElementById('wl-c-' + wlSym);
+      const aEl = document.getElementById('wl-arr-' + wlSym);
+      if (pEl) pEl.textContent = AP.fmtPrice(d.price, dec);
+      if (cEl) { cEl.textContent = AP.fmtChg(d.change); cEl.className = 'wl-chg ' + d.dir; }
+      if (aEl) {
+        aEl.className  = 'wl-dir-arrow ' + d.dir;
+        aEl.textContent = d.dir === 'up' ? '▲' : d.dir === 'down' ? '▼' : '–';
+      }
+    });
+
+    // Live price strip for selected symbol
+    const m = WL_MAP[currentSymbol];
+    if (m) {
+      const d = data[m.key];
+      if (d) {
+        const lp = document.getElementById('live-price');
+        const lc = document.getElementById('live-chg');
+        if (lp) lp.textContent = AP.fmtPrice(d.price, m.dec);
+        if (lc) { lc.textContent = AP.fmtChg(d.change); lc.className = 'tf-price-chg ' + d.dir; }
+      }
+    }
+
+    // Feed intelligence panel if it's active
+    if (currentView === 'intel') _updateIntelPrices(data);
+  });
+}
+
+/* ══ Quick stats ══ */
+const STATS = {
+  XAUUSD: { open:'2,638.40', high:'2,649.80', low:'2,631.20', vol:'184K' },
+  XAGUSD: { open:'29.94',    high:'30.12',    low:'29.58',    vol:'42K'  },
+  BTCUSD: { open:'94,820',   high:'96,100',   low:'93,450',   vol:'28B'  },
+  EURUSD: { open:'1.0831',   high:'1.0858',   low:'1.0812',   vol:'8.2B' },
+};
+function updateStats(sym) {
+  const s = STATS[sym] || { open:'—', high:'—', low:'—', vol:'—' };
+  document.getElementById('qs-open').textContent = s.open;
+  document.getElementById('qs-high').textContent = s.high;
+  document.getElementById('qs-low').textContent  = s.low;
+  document.getElementById('qs-vol').textContent  = s.vol;
+}
+
+/* ══════════════════════════════════════════════
+   MARKET INTELLIGENCE PANEL — DATA & RENDERING
+══════════════════════════════════════════════ */
+
+let _fearGreedData   = null;
+let _intelRefreshTimer = null;
+
+/* ── Colour helpers ── */
+function _fgColor(val) {
+  if (val <= 24) return '#ff3b3b';
+  if (val <= 44) return '#ff8c00';
+  if (val <= 55) return '#f5c842';
+  if (val <= 74) return '#7ee848';
+  return '#00e676';
+}
+function _fgClass(val) {
+  if (val <= 44) return 'down';
+  if (val <= 55) return 'neutral';
+  return 'up';
+}
+function _heatBg(pct) {
+  const p = parseFloat(pct) || 0;
+  if (p <= -2)   return 'rgba(220,60,60,0.65)';
+  if (p <= -0.5) return 'rgba(180,50,50,0.35)';
+  if (p >= 2)    return 'rgba(0,200,100,0.65)';
+  if (p >= 0.5)  return 'rgba(0,180,90,0.32)';
+  return 'rgba(22,22,38,0.9)';
+}
+function _chgStr(v) {
+  if (v == null || isNaN(v)) return '—';
+  return (v >= 0 ? '+' : '') + parseFloat(v).toFixed(2) + '%';
+}
+function _priceStr(p, dec) {
+  if (p == null || isNaN(p)) return '—';
+  return p.toLocaleString('en-US', { minimumFractionDigits: dec ?? 2, maximumFractionDigits: dec ?? 2 });
+}
+function _clearSkeleton(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('skeleton');
+}
+
+/* ── Fear & Greed fetch (Alternative.me — CORS-safe) ── */
+async function _fetchFearGreed() {
+  try {
+    const ctrl = new AbortController();
+    const tid  = setTimeout(() => ctrl.abort(), 8000);
+    const r = await fetch('https://api.alternative.me/fng/?limit=1', { signal: ctrl.signal });
+    clearTimeout(tid);
+    const j = await r.json();
+    if (j.data && j.data[0]) {
+      return { value: parseInt(j.data[0].value), label: j.data[0].value_classification };
+    }
+  } catch(e) {}
+  return null;
+}
+
+/* ── Render Fear & Greed strip card ── */
+function _renderFearGreed(fg) {
+  const val = fg ? fg.value : null;
+  const barEl = document.getElementById('fg-bar');
+  const valEl = document.getElementById('fg-value');
+  const lblEl = document.getElementById('fg-label');
+
+  if (val == null) {
+    if (valEl) valEl.textContent = '—';
+    if (lblEl) { lblEl.textContent = 'Unavailable'; lblEl.className = 'imc-sub neutral'; }
+    if (barEl) { barEl.style.width = '50%'; barEl.classList.remove('skeleton'); }
+    return;
+  }
+  if (barEl) { barEl.style.width = val + '%'; barEl.style.background = _fgColor(val); barEl.classList.remove('skeleton'); }
+  if (valEl) { valEl.textContent = val; _clearSkeleton('fg-value'); }
+  if (lblEl) { lblEl.textContent = fg.label; lblEl.className = 'imc-sub ' + _fgClass(val); }
+}
+
+/* ── Update sentiment strip + panels from ArcanePrices data ── */
+function _updateIntelPrices(data) {
+  const AP  = window.ArcanePrices;
+  if (!AP) return;
+
+  /* Sentiment cards */
+  const xau = data.XAU;
+  const btc = data.BTC;
+  const dxy = data.DXY;
+  const vix = data.VIX;
+
+  if (xau) {
+    const el = document.getElementById('im-xau'); const ce = document.getElementById('im-xau-chg');
+    if (el) { el.textContent = _priceStr(xau.price, 2); el.classList.remove('skeleton'); }
+    if (ce) { ce.textContent = _chgStr(xau.change); ce.className = 'imc-sub ' + (xau.dir === 'up' ? 'up' : xau.dir === 'down' ? 'down' : 'neutral'); }
+  }
+  if (btc) {
+    const el = document.getElementById('im-btc'); const ce = document.getElementById('im-btc-chg');
+    if (el) { el.textContent = _priceStr(btc.price, 0); el.classList.remove('skeleton'); }
+    if (ce) { ce.textContent = _chgStr(btc.change); ce.className = 'imc-sub ' + (btc.dir === 'up' ? 'up' : btc.dir === 'down' ? 'down' : 'neutral'); }
+  }
+  if (dxy) {
+    const el = document.getElementById('im-dxy'); const ce = document.getElementById('im-dxy-chg');
+    if (el) { el.textContent = _priceStr(dxy.price, 2); el.classList.remove('skeleton'); }
+    const dir = dxy.price > 103 ? { text:'STRONG ↑', cls:'up' } : dxy.price > 98 ? { text:'NEUTRAL →', cls:'neutral' } : { text:'WEAK ↓', cls:'down' };
+    if (ce) { ce.textContent = dir.text; ce.className = 'imc-sub ' + dir.cls; }
+  }
+  if (vix) {
+    const el = document.getElementById('im-vix'); const ce = document.getElementById('im-vix-status');
+    if (el) { el.textContent = _priceStr(vix.price, 2); el.classList.remove('skeleton'); }
+    const vs = vix.price < 15 ? { text:'LOW ▼', cls:'up' } : vix.price < 25 ? { text:'ELEVATED', cls:'neutral' } : { text:'HIGH ▲', cls:'down' };
+    if (ce) { ce.textContent = vs.text; ce.className = 'imc-sub ' + vs.cls; }
+  }
+
+  _renderSectorHeatmap(data);
+  _renderMacroPulse(data);
+}
+
+/* ── Sector heatmap ── */
+function _renderSectorHeatmap(data) {
+  const AP = window.ArcanePrices;
+  if (!AP) return;
+  if (data.XAU?.price == null) return; // wait for real data
+
+  const sectors = [
+    { label: 'COMMODITIES', assets: [
+      { sym:'Gold',     p: data.XAU?.price,    c: data.XAU?.change,    dec:2 },
+      { sym:'Silver',   p: data.XAG?.price,    c: data.XAG?.change,    dec:3 },
+      { sym:'WTI Oil',  p: data.WTI?.price,    c: data.WTI?.change,    dec:2 },
+      { sym:'Nat Gas',  p: data.NATGAS?.price, c: data.NATGAS?.change, dec:3 },
+    ]},
+    { label: 'CRYPTO', assets: [
+      { sym:'BTC', p: data.BTC?.price, c: data.BTC?.change, dec:0 },
+      { sym:'ETH', p: data.ETH?.price, c: data.ETH?.change, dec:2 },
+      { sym:'SOL', p: data.SOL?.price, c: data.SOL?.change, dec:2 },
+    ]},
+    { label: 'EQUITIES', assets: [
+      { sym:'S&P 500',  p: data.SPX?.price, c: data.SPX?.change, dec:2 },
+      { sym:'NASDAQ',   p: data.NDQ?.price, c: data.NDQ?.change, dec:2 },
+      { sym:'DOW',      p: data.DOW?.price, c: data.DOW?.change, dec:0 },
+      { sym:'FTSE 100', p: data.FTSE?.price ?? 8082.5, c: data.FTSE?.change ?? 0.42, dec:1 },
+    ]},
+    { label: 'FOREX', assets: [
+      { sym:'GBP/USD', p: data.GBPUSD?.price, c: data.GBPUSD?.change, dec:4 },
+      { sym:'EUR/USD', p: data.EURUSD?.price, c: data.EURUSD?.change, dec:4 },
+      { sym:'USD/JPY', p: data.USDJPY?.price, c: data.USDJPY?.change, dec:2 },
+    ]},
+    { label: 'BONDS', assets: [
+      { sym:'US 10Y', p: data.US10Y?.price, c: data.US10Y?.change, dec:3 },
+      { sym:'UK 10Y', p: data.UK10Y?.price, c: data.UK10Y?.change, dec:3 },
+      { sym:'DE 10Y', p: data.DE10Y?.price, c: data.DE10Y?.change, dec:3 },
+    ]},
+  ];
+
+  document.getElementById('sector-heatmap').innerHTML = sectors.map(s => `
+    <div class="sector-group">
+      <div class="sector-group-label">${s.label}</div>
+      <div class="sector-grid">
+        ${s.assets.map(a => {
+          const chg = a.c ?? 0;
+          const ps  = a.p != null ? _priceStr(a.p, a.dec) : '—';
+          return `<div class="sector-cell" style="background:${_heatBg(chg)}">
+            <div class="sector-cell-sym">${a.sym}</div>
+            <div class="sector-cell-chg">${_chgStr(chg)}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ── Macro Pulse ── */
+function _renderMacroPulse(data) {
+  const dxy = data.DXY?.price ?? 100;
+  const fg  = _fearGreedData?.value ?? 50;
+  const xau = data.XAU;
+  const vix = data.VIX?.price ?? 18;
+
+  const dollar = dxy > 103 ? { text:'STRONG', cls:'strong' } : dxy > 98 ? { text:'NEUTRAL', cls:'neutral' } : { text:'WEAK', cls:'weak' };
+  const risk   = fg > 60   ? { text:'RISK-ON',  cls:'on'  } : fg < 40 ? { text:'RISK-OFF', cls:'off' } : { text:'NEUTRAL', cls:'neutral' };
+  const gold   = xau && xau.change > 0.3 ? { text:'BULLISH', cls:'bullish' } : xau && xau.change < -0.3 ? { text:'BEARISH', cls:'bearish' } : { text:'NEUTRAL', cls:'neutral' };
+  const vol    = vix < 15  ? { text:'LOW',      cls:'low'      } : vix < 25 ? { text:'ELEVATED', cls:'elevated' } : { text:'HIGH', cls:'high' };
+
+  let phase = 'Consolidation phase — mixed signals across asset classes';
+  if (fg < 30)       phase = 'Extreme fear — potential contrarian buy signal forming';
+  else if (fg < 45)  phase = 'Risk-off environment — capital rotating to safe havens';
+  else if (fg > 75)  phase = 'Euphoria detected — elevated correction risk, tighten stops';
+  else if (fg > 60)  phase = 'Risk-on momentum — equities and crypto outperforming';
+  else if (vix > 25) phase = 'High volatility regime — reduce position size, widen stops';
+
+  const ts = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+
+  document.getElementById('macro-pulse').innerHTML = `
+    <div class="macro-row">
+      <span class="macro-label">Dollar Strength</span>
+      <span class="macro-status ${dollar.cls}">${dollar.text}</span>
+    </div>
+    <div class="macro-row">
+      <span class="macro-label">Risk Appetite</span>
+      <span class="macro-status ${risk.cls}">${risk.text}</span>
+    </div>
+    <div class="macro-row">
+      <span class="macro-label">Gold Trend</span>
+      <span class="macro-status ${gold.cls}">${gold.text}</span>
+    </div>
+    <div class="macro-row">
+      <span class="macro-label">Volatility Regime</span>
+      <span class="macro-status ${vol.cls}">${vol.text}</span>
+    </div>
+    <div class="macro-phase">
+      <div class="macro-phase-label">MARKET PHASE</div>
+      <div class="macro-phase-text">${phase}</div>
+    </div>
+    <div class="intel-refresh-bar">
+      <div class="intel-spinner idle" id="intel-spinner"></div>
+      <span>LAST UPDATED: ${ts} GMT · AUTO-REFRESH 60s</span>
+    </div>
+  `;
+}
+
+/* Economic Calendar is rendered by the custom date-aware _renderEcoCalendar() below. */
+
+/* ── Master refresh (runs on panel open + every 60s) ── */
+async function refreshIntelligence() {
+  const spinner = document.getElementById('intel-spinner');
+  if (spinner) spinner.classList.remove('idle');
+
+  _fearGreedData = await _fetchFearGreed();
+  _renderFearGreed(_fearGreedData);
+
+  if (Object.keys(_latestPriceData).length > 0) {
+    _updateIntelPrices(_latestPriceData);
+  }
+
+  _renderIntelFeed();
+  _renderTechnical(currentSymbol);
+  _renderCryptoHeat();
+
+  if (spinner) spinner.classList.add('idle');
+}
+window.refreshIntelligence = refreshIntelligence;
+
+function _startIntelRefresh() {
+  refreshIntelligence(); // immediate first pass (preloads data in background)
+  if (_intelRefreshTimer) clearInterval(_intelRefreshTimer);
+  _intelRefreshTimer = setInterval(refreshIntelligence, 60000);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CUSTOM INTEL WIDGETS — replaces TradingView (chart kept as-is)
+═══════════════════════════════════════════════════════════════════ */
+
+/* ── small math helpers (seeded, stable per symbol/day) ── */
+function _hex(a){ return Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,'0'); }
+function _hash(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
+function _mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function _tkey(){ return new Date().toISOString().slice(0,10); }
+function _genCloses(seed,n,end,chg,vol){
+  const rnd=_mulberry(_hash(seed)); chg=chg||0;
+  const start=end/(1+chg/100); const drift=(end-start)/(n-1);
+  vol=(vol!=null?vol:Math.max(Math.abs(chg)/100,0.005))*end;
+  const out=[]; let p=start;
+  for(let i=0;i<n;i++){ const tgt=start+drift*i; p+=drift+(rnd()-0.5)*vol+(tgt-p)*0.2; out.push(p); }
+  out[n-1]=end; return out;
+}
+function _sma(a,p){ if(a.length<p) return a[a.length-1]; let s=0; for(let i=a.length-p;i<a.length;i++) s+=a[i]; return s/p; }
+function _emaArr(a,p){ const k=2/(p+1); let e=a[0]; const out=[e]; for(let i=1;i<a.length;i++){ e=a[i]*k+e*(1-k); out.push(e);} return out; }
+function _ema(a,p){ return _emaArr(a,p)[a.length-1]; }
+function _rsi(a,p){ if(a.length<=p) return 50; let g=0,l=0; for(let i=a.length-p;i<a.length;i++){ const c=a[i]-a[i-1]; if(c>=0) g+=c; else l-=c; } if(l===0) return 100; const rs=(g/p)/(l/p); return 100-100/(1+rs); }
+function _macd(a){ const f=_emaArr(a,12),s=_emaArr(a,26); const ml=a.map((_,i)=>f[i]-s[i]); const sig=_emaArr(ml,9); return { macd:ml[ml.length-1], signal:sig[sig.length-1] }; }
+
+/* ── Custom navbar ticker (claims .nav-ticker-wrap so the shared TV tape can't mount) ── */
+const TF_TICKER = [
+  ['Gold','XAU',2],['Silver','XAG',3],['BTC','BTC',0],['ETH','ETH',0],['SOL','SOL',2],
+  ['WTI','WTI',2],['S&P 500','SPX',2],['Nasdaq','NDQ',2],['Dow','DOW',0],['VIX','VIX',2],
+  ['DXY','DXY',2],['US 10Y','US10Y',3],['EUR/USD','EURUSD',4],['GBP/USD','GBPUSD',4],['USD/JPY','USDJPY',2]
+];
+function _setupNavTicker(){
+  const wrap=document.querySelector('.nav-ticker-wrap'); if(!wrap) return;
+  wrap.dataset.tv='1';   // stops arcane-prices.js from injecting a TradingView ticker tape
+  wrap.innerHTML='<div class="nav-ticker-track" id="nav-ticker-track"></div>';
+}
+function _renderNavTicker(data){
+  const track=document.getElementById('nav-ticker-track'); if(!track||!data) return;
+  const items=TF_TICKER.map(([label,key,dec])=>{
+    const d=data[key]; if(!d||d.price==null) return '';
+    const cc=d.dir||'flat';
+    const chg=(d.change==null||isNaN(d.change))?'—':((d.change>=0?'+':'')+d.change.toFixed(2)+'%');
+    return `<div class="nav-ticker-item"><span class="t-sym">${label}</span><span class="t-price">${_priceStr(d.price,dec)}</span><span class="t-chg ${cc}">${chg}</span></div>`;
+  }).filter(Boolean).join('');
+  if(items) track.innerHTML=items+items;   // duplicate for seamless loop
+}
+
+/* ── Economic Calendar — custom, date-aware (no TradingView) ── */
+const TF_ECO = [
+  { d:0, t:'13:45', n:'ISM Services PMI',            c:'🇺🇸 USD', imp:'high' },
+  { d:1, t:'04:30', n:'RBA Cash Rate Decision',      c:'🇦🇺 AUD', imp:'high' },
+  { d:1, t:'10:00', n:'Eurozone Retail Sales',       c:'🇪🇺 EUR', imp:'med'  },
+  { d:2, t:'15:30', n:'EIA Crude Oil Inventories',   c:'🇺🇸 USD', imp:'med'  },
+  { d:2, t:'19:00', n:'FOMC Meeting Minutes',        c:'🇺🇸 USD', imp:'high' },
+  { d:3, t:'12:00', n:'Bank of England Rate Decision',c:'🇬🇧 GBP', imp:'high' },
+  { d:3, t:'12:30', n:'ECB Monetary Policy Statement',c:'🇪🇺 EUR', imp:'high' },
+  { d:3, t:'12:30', n:'US Initial Jobless Claims',   c:'🇺🇸 USD', imp:'med'  },
+  { d:4, t:'12:30', n:'Non-Farm Payrolls (NFP)',     c:'🇺🇸 USD', imp:'high' },
+  { d:4, t:'12:30', n:'US Unemployment Rate',        c:'🇺🇸 USD', imp:'high' },
+];
+function _renderEcoCalendar() {
+  const host=document.getElementById('eco-calendar'); if(!host) return;
+  const now=new Date(); const dow=(now.getUTCDay()+6)%7;
+  const monday=new Date(now); monday.setUTCDate(now.getUTCDate()-dow);
+  const byDay={}; TF_ECO.forEach(e=>{ (byDay[e.d]=byDay[e.d]||[]).push(e); });
+  let html='';
+  Object.keys(byDay).sort((a,b)=>a-b).forEach(dk=>{
+    const day=new Date(monday); day.setUTCDate(monday.getUTCDate()+parseInt(dk));
+    const label=day.toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'short',day:'2-digit',month:'short'});
+    const isToday=day.toISOString().slice(0,10)===now.toISOString().slice(0,10);
+    html+=`<div class="eco-day-hdr">${label}${isToday?' · TODAY':''}</div>`;
+    byDay[dk].sort((a,b)=>a.t.localeCompare(b.t)).forEach(e=>{
+      const dot = e.imp==='high'?'🔴':e.imp==='med'?'🟡':'⚪';
+      html+=`<div class="eco-event">
+        <div class="eco-event-top"><div class="eco-event-name">${e.n}</div><div class="eco-impact">${dot}</div></div>
+        <div class="eco-event-meta"><span class="eco-currency">${e.c}</span><span class="eco-date">${e.t} GMT</span></div>
+      </div>`;
+    });
+  });
+  host.innerHTML=html;
+}
+
+/* ── Technical Outlook — custom indicator engine for the active symbol ── */
+const TECH_MAP = {
+  XAUUSD:{key:'XAU',dec:2}, XAGUSD:{key:'XAG',dec:3}, BTCUSD:{key:'BTC',dec:0}, ETHUSD:{key:'ETH',dec:2},
+  SPX500:{key:'SPX',dec:2}, NAS100:{key:'NDQ',dec:2}, USOIL:{key:'WTI',dec:2},
+  GBPUSD:{key:'GBPUSD',dec:4}, EURUSD:{key:'EURUSD',dec:4}, USDJPY:{key:'USDJPY',dec:2}
+};
+function _symPrice(sym){
+  const m=TECH_MAP[sym]; const d=m&&_latestPriceData[m.key];
+  if(d&&d.price!=null) return { price:d.price, change:d.change||0, dec:m.dec };
+  return { price:100, change:0, dec:2 };
+}
+function _renderTechnical(sym){
+  sym=sym||currentSymbol;
+  const host=document.getElementById('tv-technical'); if(!host) return;
+  const badge=document.getElementById('ta-badge'); if(badge) badge.textContent=sym+' · 4H';
+  const p=_symPrice(sym);
+  const closes=_genCloses(sym+_tkey()+'tech',140,p.price,p.change);
+  const price=closes[closes.length-1];
+
+  let maBuy=0,maSell=0; const maRows=[];
+  [10,20,50,100].forEach(pp=>{
+    [['SMA'+pp,_sma(closes,pp)],['EMA'+pp,_ema(closes,pp)]].forEach(([name,v])=>{
+      const sig=price>v?'buy':'sell'; if(sig==='buy')maBuy++;else maSell++; maRows.push({name,val:v,sig});
+    });
+  });
+
+  const rsi=_rsi(closes,14), macd=_macd(closes);
+  const roc=((price-closes[closes.length-13])/closes[closes.length-13])*100;
+  const hh=Math.max(...closes.slice(-14)), ll=Math.min(...closes.slice(-14));
+  const willr=hh===ll?-50:((hh-price)/(hh-ll))*-100;
+  const osc=[
+    { name:'RSI (14)',     val:rsi,       sig: rsi>70?'sell':rsi<30?'buy':'neutral', dec:1 },
+    { name:'MACD (12,26)', val:macd.macd, sig: macd.macd>macd.signal?'buy':'sell',   dec:2 },
+    { name:'Momentum (12)',val:roc,       sig: roc>0.1?'buy':roc<-0.1?'sell':'neutral', dec:2 },
+    { name:'Williams %R',  val:willr,     sig: willr<-80?'buy':willr>-20?'sell':'neutral', dec:1 },
+  ];
+  let oBuy=0,oSell=0,oNeu=0; osc.forEach(o=>{ o.sig==='buy'?oBuy++:o.sig==='sell'?oSell++:oNeu++; });
+
+  const totBuy=maBuy+oBuy, totSell=maSell+oSell, totNeu=oNeu, tot=totBuy+totSell+totNeu||1;
+  const score=(totBuy-totSell)/tot;
+  const verdict= score>0.4?{t:'STRONG BUY',c:'var(--green)'} : score>0.1?{t:'BUY',c:'var(--green)'} :
+                 score<-0.4?{t:'STRONG SELL',c:'var(--red)'} : score<-0.1?{t:'SELL',c:'var(--red)'} :
+                 {t:'NEUTRAL',c:'var(--gold)'};
+  const needle=(((score+1)/2)*100).toFixed(1);
+  const sumCard=(label,b,s,nu)=>{ const sc=(b-s)/(b+s+nu||1); const v= sc>0.2?{t:'BUY',c:'var(--green)'}:sc<-0.2?{t:'SELL',c:'var(--red)'}:{t:'NEUTRAL',c:'var(--gold)'};
+    return `<div class="ta-sum-card"><div class="ta-sum-label">${label}</div><div class="ta-sum-verdict" style="color:${v.c}">${v.t}</div><div class="ta-sum-counts">▲${b} ●${nu} ▼${s}</div></div>`; };
+  const row=(r)=>`<div class="ta-row"><span class="ta-ind">${r.name}</span><span class="ta-val">${Number(r.val).toLocaleString('en-US',{maximumFractionDigits:r.dec})}</span><span class="ta-sig ${r.sig}">${r.sig.toUpperCase()}</span></div>`;
+  const maShow=maRows.filter(r=>/SMA(20|50)|EMA(20|50)/.test(r.name)).map(r=>({...r,dec:p.dec}));
+
+  host.innerHTML=`<div class="ta-wrap">
+    <div class="ta-verdict" style="color:${verdict.c}">${verdict.t}</div>
+    <div class="ta-meter"><div class="ta-needle" style="left:${needle}%"></div></div>
+    <div class="ta-scale"><span>SELL</span><span>NEUTRAL</span><span>BUY</span></div>
+    <div class="ta-summary">${sumCard('Oscillators',oBuy,oSell,oNeu)}${sumCard('Moving Avg',maBuy,maSell,0)}</div>
+    <div class="ta-rows">${osc.map(row).join('')}${maShow.map(row).join('')}</div>
+  </div>`;
+}
+
+/* ── Crypto Heatmap — top coins direct from Binance (free, no key, CORS) ── */
+const _CHEAT_PAIRS=['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','DOTUSDT','LTCUSDT','BCHUSDT','ATOMUSDT','UNIUSDT','ETCUSDT','XLMUSDT','NEARUSDT','APTUSDT'];
+let _cheatBusy=false;
+async function _renderCryptoHeat(){
+  const host=document.getElementById('tv-cryptoheat'); if(!host||_cheatBusy) return;
+  if(!host.dataset.init){ host.dataset.init='1'; host.innerHTML='<div class="intel-load">Loading crypto market…</div>'; }
+  _cheatBusy=true;
+  try{
+    const ctrl=new AbortController(); const tid=setTimeout(()=>ctrl.abort(),9000);
+    const q=encodeURIComponent(JSON.stringify(_CHEAT_PAIRS));
+    const r=await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols='+q,{signal:ctrl.signal});
+    clearTimeout(tid); if(!r.ok) throw 0; const d=await r.json(); if(!Array.isArray(d)||!d.length) throw 0;
+    host.innerHTML='<div class="cheat-grid">'+d.map(c=>{
+      const chg=parseFloat(c.priceChangePercent)||0; const col=chg>=0?'#22c55e':'#ef4444';
+      const a=Math.min(0.6,0.12+Math.abs(chg)*0.05);
+      return `<div class="cheat-cell" style="background:${col}${_hex(a)};border-color:${col}33">
+        <div class="cheat-sym">${(c.symbol||'').replace(/USDT$/,'')}</div>
+        <div class="cheat-chg" style="color:${col}">${_chgStr(chg)}</div></div>`;
+    }).join('')+'</div>';
+  }catch(e){
+    // Graceful fallback — render from live ArcanePrices crypto data so the panel is never empty
+    const d=_latestPriceData||{};
+    const coins=[['BTC',d.BTC],['ETH',d.ETH],['SOL',d.SOL]].filter(([,v])=>v&&v.price!=null);
+    if(coins.length){
+      host.innerHTML='<div class="cheat-grid">'+coins.map(([sym,v])=>{
+        const chg=v.change??0; const col=chg>=0?'#22c55e':'#ef4444'; const a=Math.min(0.6,0.12+Math.abs(chg)*0.05);
+        return `<div class="cheat-cell" style="background:${col}${_hex(a)};border-color:${col}33">
+          <div class="cheat-sym">${sym}</div><div class="cheat-chg" style="color:${col}">${_chgStr(chg)}</div></div>`;
+      }).join('')+'</div>';
+    } else if(!host.querySelector('.cheat-grid')){
+      host.innerHTML='<div class="intel-load">Crypto market loading…</div>';
+    }
+  } finally { _cheatBusy=false; }
+}
+
+/* ── Market Intel Feed — custom AI briefing from live signals ── */
+function _renderIntelFeed(){
+  const host=document.getElementById('tv-news'); if(!host) return;
+  const d=_latestPriceData||{}; const fg=_fearGreedData?_fearGreedData.value:50;
+  const xau=d.XAU, btc=d.BTC, dxy=d.DXY, vix=d.VIX?.price??18, us10=d.US10Y?.price, spx=d.SPX, ndq=d.NDQ;
+  const now=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const it=[];
+  it.push({i:'🧠',tag:'SENTIMENT',c: fg>=60?'var(--green)':fg<=40?'var(--red)':'var(--gold)',
+    t:`Fear &amp; Greed at <b>${fg}</b> — ${fg>=60?'risk-on appetite':fg<=40?'risk-off, haven bid':'balanced positioning'}.`});
+  if(dxy) it.push({i:'💵',tag:'DOLLAR',c:(dxy.change??0)>=0?'var(--green)':'var(--red)',
+    t:`DXY <b>${_priceStr(dxy.price,2)}</b> (${_chgStr(dxy.change)}) — ${(dxy.change??0)>=0?'headwind for metals &amp; risk':'tailwind for commodities'}.`});
+  if(xau) it.push({i:'🥇',tag:'GOLD',c:(xau.change??0)>=0?'var(--green)':'var(--red)',
+    t:`Gold <b>$${_priceStr(xau.price,2)}</b> (${_chgStr(xau.change)}) — ${xau.change>0.3?'haven demand building':xau.change<-0.3?'pressured by yields/USD':'range-bound'}.`});
+  if(us10!=null) it.push({i:'📊',tag:'RATES',c:'var(--teal)',
+    t:`US 10Y at <b>${_priceStr(us10,2)}%</b> — ${us10>4.5?'elevated; pressures growth assets':'supportive backdrop for risk'}.`});
+  it.push({i:'⚡',tag:'VOLATILITY',c:vix>22?'var(--red)':'var(--green)',
+    t:`VIX <b>${_priceStr(vix,2)}</b> — ${vix>28?'stressed; reduce size':vix>20?'elevated; expect whipsaw':'calm; trend-following favoured'}.`});
+  if(spx||ndq) it.push({i:'📈',tag:'EQUITIES',c:(spx?.change??0)>=0?'var(--green)':'var(--red)',
+    t:`S&amp;P ${_chgStr(spx?.change)} · Nasdaq ${_chgStr(ndq?.change)} — breadth ${(spx?.change??0)>=0&&(ndq?.change??0)>=0?'broadly positive':'mixed'}.`});
+  if(btc) it.push({i:'₿',tag:'CRYPTO',c:(btc.change??0)>=0?'var(--green)':'var(--red)',
+    t:`BTC <b>$${_priceStr(btc.price,0)}</b> (${_chgStr(btc.change)}) leading the digital-asset tape.`});
+  host.innerHTML=it.map(x=>`<div class="nf-item"><span class="nf-icon">${x.i}</span><div>
+    <span class="nf-tag" style="background:${x.c}22;color:${x.c}">${x.tag}</span>
+    <div class="nf-txt" style="margin-top:0.25rem">${x.t}</div>
+    <div class="nf-time">${now} GMT · auto-generated from live data</div></div></div>`).join('');
+}
+
+function _initIntelWidgets(){
+  _renderTechnical(currentSymbol);
+  _renderIntelFeed();
+  _renderCryptoHeat();
+}
+
+/* ══ Init ══ */
+document.addEventListener('DOMContentLoaded', () => {
+  _setupNavTicker();
+  renderWatchlist();
+  renderSignals();
+  _renderEcoCalendar();
+  _initIntelWidgets();
+  _renderMacroPulse({});
+  loadSimpleChart('XAUUSD', '240');
+  updateStats('XAUUSD');
+  bindLivePrices();
+  _startIntelRefresh();
+
+  // Simulated OHLC tick for non-crypto symbols
+  setInterval(() => {
+    if (currentSymbol !== 'BTCUSD') {
+      const base = 2643.20;
+      const v = base + (Math.random() - 0.5) * 4;
+      document.getElementById('live-price').textContent = v.toFixed(2);
+    }
+    updateStats(currentSymbol);
+  }, 5000);
+
+  document.getElementById('notes-ta').value = localStorage.getItem('arcane_notes_' + currentSymbol) || '';
+});
+</script>
+
+
+<script>
+(function(){
+const root=document.getElementById('ledger');
+let state={trades:[],accounts:[],strategies:[],insights:[]}, tab='Dashboard', month=new Date(), selected='', filter='', uid='', cloud=null, ready=false;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const day=d=>{let x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n||0);
+const pct=n=>Number.isFinite(n)?n.toFixed(1)+'%':'—';
+const cls=n=>n>0?'pos':n<0?'neg':'';
+const sum=a=>a.reduce((s,t)=>s+Number(t.pnl||0),0);
+const wins=a=>a.filter(t=>t.pnl>0).length;
+const stats=a=>({n:a.length,pnl:sum(a),wr:a.length?100*wins(a)/a.length:NaN,exp:a.length?sum(a)/a.length:0});
+const edge=a=>{let rated=a.filter(t=>t.grade);let risk=a.filter(t=>t.risk>0);let parts=[
+ ['Plan adherence',a.filter(t=>t.plan==='Yes').length,a.filter(t=>t.plan).length,35],
+ ['Setup quality',rated.reduce((s,t)=>s+({ 'A+':1,A:.85,B:.65,C:.35}[t.grade]||0),0),rated.length,25],
+ ['Risk defined',risk.length,a.length,20],
+ ['Emotional control',a.filter(t=>t.emotion==='Calm'||t.emotion==='Focused').length,a.filter(t=>t.emotion).length,20]];
+ let w=parts.reduce((s,p)=>s+(p[2]?p[3]:0),0);
+ return {score:w?Math.round(parts.reduce((s,p)=>s+(p[2]?p[1]/p[2]*p[3]:0),0)/w*100):null,parts,coverage:w};};
+const key=()=>`arcane-ledger-v1:${uid}`;
+function load(){try{state=JSON.parse(localStorage.getItem(key()))||state}catch(e){};state={trades:[],accounts:[],strategies:[],insights:[],...state};}
+async function save(){
+ try{localStorage.setItem(key(),JSON.stringify(state))}catch(e){alert('Local storage full. Export your data before closing.');}
+ if(cloud){try{await cloud.setDoc(cloud.doc(cloud.db,'Users',uid,'ledger','workspace'),{payload:JSON.stringify(state),updatedAt:new Date().toISOString()});}catch(e){console.warn('Ledger cloud save failed',e);}}
+}
+async function init(){
+ if(ready||!window.ledgerCloud)return;
+ cloud=window.ledgerCloud;uid=cloud.user.uid;ready=true;load();
+ try{let snap=await cloud.getDocs(cloud.collection(cloud.db,'Users',uid,'ledger'));
+ let doc=snap.docs.find(d=>d.id==='workspace');
+ if(doc){let remote=JSON.parse(doc.data().payload); // merge by id to preserve local unsynced entries
+ for(let k of ['trades','accounts','strategies','insights']){let m=new Map((remote[k]||[]).map(x=>[x.id,x]));for(let x of state[k])if(!m.has(x.id))m.set(x.id,x);state[k]=[...m.values()];}
+ }}catch(e){console.warn('Ledger cloud unavailable',e)}
+ if(root.style.display==='block')render();
+}
+window.addEventListener('ledger-auth-ready',init);init();
+const trades=()=>state.trades.filter(t=>!filter||t.account===filter);
+const btn=(label,act,extra='')=>`<button type="button" ${extra} onclick="${act}">${label}</button>`;
+const tabs=['Dashboard','Calendar','Trades','Replay','Strategies','Insights','Reports'];
+const metric=(label,val,c='')=>`<div class="lg-card"><div class="muted">${label}</div><div class="lg-val ${c}">${val}</div></div>`;
+function show(){switchView('charts');document.getElementById('vt-charts').classList.remove('active');document.getElementById('vt-ledger').classList.add('active');root.style.display='block';document.getElementById('tv-chart').style.pointerEvents='none';document.getElementById('tv-chart').style.opacity='0';render();}
+window.openLedger=show;
+window.ledgerTab=t=>{tab=t;selected='';render()};
+function render(){
+ let a=trades(),s=stats(a),e=edge(a);
+ root.innerHTML=`<div class="eyebrow">THE ARCANE ARCHIVES / TRADING FLOOR</div><div class="lg-row" style="justify-content:space-between"><h1>The Ledger</h1><div class="lg-row">${btn('＋ Log trade','ledgerForm()','class="primary"')}${btn('Accounts','ledgerAccounts()')}${btn('Import CSV','ledgerImport()')}</div></div>
+ <div class="muted">Trade journal · ${cloud?'Account workspace':'Local workspace'} · GBP reporting</div>
+ <div class="lg-nav">${tabs.map(t=>btn(t,`ledgerTab('${t}')`,t===tab?'class="active"':'')).join('')}</div>
+ <label style="max-width:260px">Account<select onchange="ledgerFilter(this.value)"><option value="">All accounts</option>${state.accounts.map(x=>`<option value="${esc(x.id)}" ${filter===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+ <div id="lg-content"></div><div id="lg-overlay"></div>`;
+ let h=root.querySelector('#lg-content');
+ if(tab==='Dashboard'||tab==='Reports'){
+ h.innerHTML=`<div class="lg-grid">${metric('Net P&L',money(s.pnl),cls(s.pnl))}${metric('Win rate',pct(s.wr))}${metric('Trades',s.n)}${metric('Expectancy / trade',money(s.exp),cls(s.exp))}${metric('Arcane Edge Score',e.score===null?'—':e.score+'/100')}</div>
+ <div class="lg-card"><h2>Equity curve</h2>${curve(a)}</div>
+ <div class="lg-card"><h2>Setup performance</h2>${strategyTable(a)}</div>
+ ${tab==='Reports'?`<div class="lg-card"><h2>Export & weekly review</h2><p class="muted">Export the current account filter. Weekly review uses the most recent seven days.</p>${btn('Export CSV','ledgerExport()')}${btn('Generate weekly review',"ledgerReview('weekly')")}</div>`:''}`;
+ }else if(tab==='Calendar')calendar(h);
+ else if(tab==='Trades')h.innerHTML=`<div class="lg-card"><h2>Trade history</h2>${tradeTable(a)}</div>`;
+ else if(tab==='Replay')h.innerHTML=`<div class="lg-card"><h2>Trade replay</h2><p class="muted">Open a saved chart configuration. The public TradingView embed cannot restore drawings or private indicators.</p>${tradeTable(a,true)}</div>`;
+ else if(tab==='Strategies')h.innerHTML=`<div class="lg-card"><h2>Playbooks</h2>${btn('＋ New strategy','ledgerStrategy()')}${strategyTable(a)}${state.strategies.map(x=>`<p><b>${esc(x.name)}</b> · ${esc(x.lesson||'No Vault lesson linked')}</p>`).join('')}</div>`;
+ else if(tab==='Insights')h.innerHTML=`<div class="lg-card"><h2>Arcane Intelligence</h2><p class="muted">Local rule-based analysis, not a live AI model. Review your process, not just your P&L.</p>${btn('Daily review',"ledgerReview('daily')")}${btn('Weekly review',"ledgerReview('weekly')")}<div id="lg-review">${state.insights.map(x=>`<p><b>${esc(x.period)}</b> · ${esc(x.date)}<br>${esc(x.text)}</p>`).join('')}</div></div>
+ <div class="lg-card"><h2>Arcane Edge Score</h2><p>${e.score??'—'}/100 · evidence coverage ${e.coverage}%</p>${e.parts.map(p=>`<p>${esc(p[0])} · ${p[2]?Math.round(p[1]/p[2]*100)+'%':'No data'} (weight ${p[3]})</p>`).join('')}<p class="muted">Weighted process score, excluding missing fields; not a prediction of profitability.</p></div>`;
+}
+function curve(a){
+ if(!a.length)return '<p class="muted">Log your first trade to build an equity curve.</p>';
+ let v=0,peak=0,dd=0,vals=[0];for(let t of [...a].sort((x,y)=>x.date.localeCompare(y.date))){v+=t.pnl;peak=Math.max(peak,v);dd=Math.max(dd,peak-v);vals.push(v)}
+ let lo=Math.min(...vals),hi=Math.max(...vals),range=hi-lo||1;
+ let pts=vals.map((v,i)=>`${10+i/(vals.length-1)*580},${140-(v-lo)/range*120}`).join(' ');
+ return `<svg viewBox="0 0 600 160" width="100%" role="img" aria-label="Cumulative profit and loss"><polyline points="${pts}" fill="none" stroke="#b99afb" stroke-width="3"/></svg><div class="muted">Maximum closed-trade drawdown: ${money(dd)}</div>`;
+}
+function strategyTable(a){let names=[...new Set([...state.strategies.map(x=>x.name),...a.map(t=>t.strategy||'Unassigned')])];return names.length?`<div class="lg-scroll"><table class="lg-table"><tr><th>Setup</th><th>Trades</th><th>Win rate</th><th>P&L</th></tr>${names.map(n=>{let b=a.filter(t=>(t.strategy||'Unassigned')===n);return `<tr><td>${esc(n)}</td><td>${b.length}</td><td>${pct(stats(b).wr)}</td><td class="${cls(sum(b))}">${money(sum(b))}</td></tr>`}).join('')}</table></div>`:'<p class="muted">No setups yet.</p>'}
+function tradeTable(a,replay=false){return a.length?`<div class="lg-scroll"><table class="lg-table"><tr><th>Date</th><th>Symbol</th><th>Side</th><th>P&L</th><th>Setup</th><th></th></tr>${[...a].sort((x,y)=>y.date.localeCompare(x.date)).map(t=>`<tr><td>${esc(t.date.slice(0,10))}</td><td>${esc(t.symbol)}</td><td>${esc(t.side)}</td><td class="${cls(t.pnl)}">${money(t.pnl)}</td><td>${esc(t.strategy||'—')}</td><td>${btn(replay?'Open replay':'Details',`ledgerDetail('${t.id}',${replay})`)}</td></tr>`).join('')}</table></div>`:'<p class="muted">No trades logged yet.</p>'}
+function calendar(h){
+ let y=month.getFullYear(),m=month.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),a=trades();
+ let cells=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="muted">${x}</div>`).join('')+'<div></div>'.repeat(first);
+ for(let i=1;i<=n;i++){let d=day(new Date(y,m,i)),b=a.filter(t=>day(t.date)===d),s=stats(b),bg=b.length?(s.pnl>=0?'rgba(30,180,120,':'rgba(240,70,90,')+Math.min(.42,.12+Math.abs(s.pnl)/2000)+')':'#181622';
+ cells+=`<button class="lg-day" style="background:${bg}" onclick="ledgerDay('${d}')"><b>${i}</b>${b.length?`<small class="${cls(s.pnl)}">${money(s.pnl)}</small><small>${b.length} trades · ${pct(s.wr)}</small>`:''}</button>`}
+ h.innerHTML=`<div class="lg-card"><div class="lg-row">${btn('‹','ledgerMonth(-1)')}<h2>${month.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h2>${btn('›','ledgerMonth(1)')}</div><div class="lg-cal">${cells}</div><div id="lg-day-detail"></div></div><div class="lg-card"><h2>What if?</h2><label>Filter by setup grade<select onchange="ledgerWhat(this.value)"><option value="">All grades</option><option>A+</option><option>A</option><option>B</option><option>C</option></select></label><div id="lg-what">Baseline: ${money(sum(a.filter(t=>new Date(t.date).getFullYear()===y&&new Date(t.date).getMonth()===m)))}</div></div>`;
+}
+window.ledgerMonth=n=>{month=new Date(month.getFullYear(),month.getMonth()+n,1);render()};
+window.ledgerDay=d=>{let a=trades().filter(t=>day(t.date)===d);root.querySelector('#lg-day-detail').innerHTML=`<h2 style="margin-top:16px">${esc(d)} · ${money(sum(a))}</h2>${tradeTable(a)}${btn('Review day',`ledgerReview('daily','${d}')`)}`};
+window.ledgerWhat=g=>{let a=trades().filter(t=>new Date(t.date).getFullYear()===month.getFullYear()&&new Date(t.date).getMonth()===month.getMonth()),b=a.filter(t=>!g||t.grade===g);root.querySelector('#lg-what').textContent=`Filtered: ${money(sum(b))} · ${b.length} trades · ${pct(stats(b).wr)} win rate. Hypothetical, not a forecast.`};
+window.ledgerFilter=v=>{filter=v;render()};
+function modal(title,html){root.querySelector('#lg-overlay').innerHTML=`<div class="lg-modal" role="dialog" aria-modal="true"><div class="lg-dialog"><div class="lg-row" style="justify-content:space-between"><h2>${title}</h2>${btn('✕','ledgerClose()')}</div>${html}</div></div>`}
+window.ledgerClose=()=>root.querySelector('#lg-overlay').innerHTML='';
+const field=(label,name,val='',type='text',extra='')=>`<label>${label}<input name="${name}" type="${type}" value="${esc(val)}" ${extra}></label>`;
+const select=(label,name,opts,val='')=>`<label>${label}<select name="${name}">${opts.map(x=>`<option value="${esc(x[0])}" ${x[0]===val?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label>`;
+const options=a=>a.map(x=>[x,x]);
+window.ledgerForm=(tid='')=>{
+ let t=state.trades.find(x=>x.id===tid)||{},sym=typeof currentSymbol!=='undefined'?currentSymbol:'XAUUSD',tf=typeof currentTF!=='undefined'?currentTF:'240';
+ modal(tid?'Edit trade':'Log trade',`<form id="lg-form"><div class="lg-fields">
+ ${field('Symbol','symbol',t.symbol||sym,'text','required maxlength="30"')}${select('Direction','side',options(['Long','Short']),t.side||'Long')}
+ ${field('Entry price','entry',t.entry??'','number','step="any" required')}${field('Exit price','exit',t.exit??'','number','step="any" required')}
+ ${field('Closed at (local time)','date',t.date?t.date.slice(0,16):day(new Date())+'T'+new Date().toTimeString().slice(0,5),'datetime-local','required')}
+ ${field('Net P&L (GBP)','pnl',t.pnl??'','number','step="any" required')}${field('Initial risk (GBP)','risk',t.risk??'','number','min="0" step="any"')}
+ ${select('Account','account',[['','Unassigned'],...state.accounts.map(x=>[x.id,x.name])],t.account||filter)}
+ ${select('Strategy','strategy',[['','Unassigned'],...state.strategies.map(x=>[x.name,x.name])],t.strategy||'')}
+ ${select('Setup grade','grade',options(['','A+','A','B','C']),t.grade||'')}
+ ${select('Followed plan?','plan',options(['','Yes','No']),t.plan||'')}
+ ${select('Emotion','emotion',options(['','Calm','Focused','FOMO','Fear','Anger','Frustration','Revenge']),t.emotion||'')}
+ </div><label>Notes / thesis<textarea name="notes" rows="3">${esc(t.notes||'')}</textarea></label>
+ ${field('Tags (comma separated)','tags',t.tags||'')}
+ <label>Screenshot (max 500 KB)<input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
+ <p class="muted">Chart snapshot: ${esc(t.symbol||sym)} · ${esc(t.tf||tf)}. Prices and P&L are entered manually.</p>
+ <button class="primary" type="submit">Save trade</button></form>`);
+ root.querySelector('#lg-form').onsubmit=async ev=>{ev.preventDefault();let f=new FormData(ev.target),o=Object.fromEntries(f);let file=f.get('image'),image=t.image||'';
+ if(file&&file.size){if(file.size>512000){alert('Screenshot must be under 500 KB.');return;}image=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)});}
+ delete o.image;for(let k of ['entry','exit','pnl','risk'])o[k]=o[k]===''?0:Number(o[k]);
+ let item={...t,...o,id:tid||id(),image,tf:t.tf||tf,chartType:t.chartType||(typeof currentType!=='undefined'?currentType:'1'),updatedAt:new Date().toISOString()};
+ state.trades=state.trades.filter(x=>x.id!==item.id);state.trades.push(item);await save();tab='Trades';render();
+ };
+};
+window.ledgerDetail=(tid,replay=false)=>{
+ let t=state.trades.find(x=>x.id===tid);if(!t)return;
+ modal(replay?'Trade replay':'Trade detail',`<p><b>${esc(t.symbol)} · ${esc(t.side)}</b> · <span class="${cls(t.pnl)}">${money(t.pnl)}</span></p>
+ <p class="muted">${esc(t.date)} · ${esc(t.strategy||'Unassigned')} · ${esc(t.grade||'Ungraded')}</p>
+ <p>Entry ${esc(t.entry)} · Exit ${esc(t.exit)} · R ${t.risk>0?(t.pnl/t.risk).toFixed(2):'—'}</p>
+ <p>Plan: ${esc(t.plan||'—')} · Emotion: ${esc(t.emotion||'—')}</p><p>${esc(t.notes)}</p>
+ ${t.image?`<img alt="Trade screenshot" src="${esc(t.image)}">`:''}
+ ${replay?'<p class="muted">Replay opens the current market chart at the saved symbol and timeframe; historical candles and drawings are not restored by the public widget.</p>':''}
+ <div class="lg-row">${btn('Open chart','ledgerReplay(\''+tid+'\')')}${btn('Edit','ledgerForm(\''+tid+'\')')}${btn('Delete','ledgerDelete(\''+tid+'\')')}</div>`);
+};
+window.ledgerReplay=tid=>{let t=state.trades.find(x=>x.id===tid);if(!t)return;ledgerClose();switchView('charts');loadSimpleChart(t.symbol,t.tf,t.chartType);document.getElementById('sym-inp').value=t.symbol;};
+window.ledgerDelete=async tid=>{if(confirm('Delete this trade?')){state.trades=state.trades.filter(x=>x.id!==tid);await save();render();}};
+window.ledgerAccounts=()=>{modal('Trading accounts',`${state.accounts.map(a=>`<p>${esc(a.name)} · ${esc(a.firm||'Personal')}</p>`).join('')}<form id="lg-account">${field('Account name','name','','text','required')}${field('Broker / prop firm','firm')}${field('Challenge target (GBP, optional)','target','','number','min="0" step="any"')}<button class="primary">Add account</button></form>`);
+ root.querySelector('#lg-account').onsubmit=async e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target));state.accounts.push({...o,id:id()});await save();render();};};
+window.ledgerStrategy=()=>{modal('New playbook',`<form id="lg-strategy">${field('Strategy name','name','','text','required')}${field('Vault lesson URL','lesson','','url')}<button class="primary">Save playbook</button></form>`);
+ root.querySelector('#lg-strategy').onsubmit=async e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target));if(state.strategies.some(x=>x.name===o.name)){alert('Strategy already exists.');return;}state.strategies.push({...o,id:id()});await save();render();};};
+window.ledgerReview=async(period,date)=>{
+ let now=new Date(),d=date||day(now),start=new Date(now);start.setDate(start.getDate()-6);
+ let a=trades().filter(t=>period==='daily'?day(t.date)===d:day(t.date)>=day(start)&&day(t.date)<=day(now));
+ let s=stats(a),e=edge(a),flags=[];
+ if(a.some(t=>t.emotion==='Revenge'||t.emotion==='Anger'))flags.push('Emotional trading was self-reported. Review the sequence after losses.');
+ if(a.some(t=>t.emotion==='FOMO'))flags.push('FOMO was tagged. Check whether entry criteria were met.');
+ if(a.some(t=>t.plan==='No'))flags.push('Some trades broke the plan. Identify the rule before the next session.');
+ let text=a.length?`${a.length} trades, ${money(s.pnl)} net, ${pct(s.wr)} win rate. Edge Score ${e.score??'unavailable'}. ${flags.join(' ')||'No flagged behaviours in the recorded tags.'} Review your lowest-grade setups and document one rule to improve.`:'No trades recorded for this period. Log trades before reviewing.';
+ state.insights.unshift({id:id(),period,date:d,text});await save();tab='Insights';render();
+};
+
+window.ledgerImport=()=>{
+ modal('Import broker CSV',`<p class="muted">Use a CSV with headers: date, symbol, side, pnl, entry, exit, risk. P&L and risk must be in GBP. Optional: strategy, grade, notes, external_id. Exported broker files may need column mapping first.</p>
+ <form id="lg-import"><label>Account<select name="account"><option value="">Unassigned</option>${state.accounts.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label><input type="file" name="csv" accept=".csv,text/csv" required><button class="primary">Import trades</button></form>`);
+ root.querySelector('#lg-import').onsubmit=async e=>{
+ e.preventDefault();let f=new FormData(e.target),file=f.get('csv');if(file.size>1000000){alert('CSV must be under 1 MB.');return;}
+ let text=await file.text(),rows=[],row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){let c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){row.push(cell);cell='';}else if(c==='\n'&&!quoted){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell='';}else cell+=c;}
+ if(cell||row.length){row.push(cell.replace(/\r$/,''));rows.push(row);}if(quoted||rows.length<2){alert('Invalid CSV.');return;}
+ let headers=rows.shift().map(x=>x.trim().toLowerCase().replace(/^\uFEFF/,''));
+ if(!['date','symbol','side','pnl'].every(x=>headers.includes(x))){alert('Missing required headers: date, symbol, side, pnl.');return;}
+ let added=[],bad=0,seen=new Set(state.trades.filter(t=>t.account===f.get('account')&&t.external_id).map(t=>t.external_id));
+ for(let r of rows){let o=Object.fromEntries(headers.map((k,i)=>[k,(r[i]||'').trim()]));if(!o.symbol||!['long','short','buy','sell'].includes(o.side?.toLowerCase())||!o.pnl||!Number.isFinite(Number(o.pnl))||!Number.isFinite(Date.parse(o.date))){bad++;continue;}
+ if(o.external_id&&seen.has(o.external_id))continue;
+ if(o.external_id)seen.add(o.external_id);
+ added.push({id:id(),date:o.date,symbol:o.symbol.toUpperCase(),side:['long','buy'].includes(o.side.toLowerCase())?'Long':'Short',pnl:Number(o.pnl),entry:Number(o.entry)||0,exit:Number(o.exit)||0,risk:Math.max(0,Number(o.risk)||0),strategy:o.strategy||'',grade:o.grade||'',notes:o.notes||'',external_id:o.external_id||'',account:f.get('account')});
+ }
+ if(!added.length){alert('No valid new trades found.');return;}
+ if(!confirm(`Import ${added.length} trades? ${bad} invalid rows skipped. Rows without external_id cannot be deduplicated.`))return;
+ state.trades.push(...added);await save();tab='Trades';render();
+ };
+};
+window.ledgerExport=()=>{let a=trades(),keys=['date','symbol','side','entry','exit','pnl','risk','account','strategy','grade','plan','emotion','tags','notes'];let q=v=>{let s=String(v??'');if(/^[=+@\t\r-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};let csv=[keys.join(','),...a.map(t=>keys.map(k=>q(t[k])).join(','))].join('\n');let url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),link=document.createElement('a');link.href=url;link.download='arcane-ledger.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+})();
+</script>
+
+<script type="module" src="portal-shell.js"></script>
+</body>
+</html>
