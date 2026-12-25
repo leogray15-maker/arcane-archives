@@ -1,0 +1,40 @@
+import type { MapLayer } from '../types';
+
+export const DEFAULT_LAYERS: MapLayer[] = [
+  { id: 'geopolitical', label: 'Geopolitical Events', category: 'Security', enabled: true, color: '#B99AFB' },
+  { id: 'conflicts', label: 'Conflict Zones', category: 'Security', enabled: true, color: '#EF4444' },
+  { id: 'instability', label: 'Political Instability', category: 'Security', enabled: false, color: '#F97316' },
+  { id: 'military', label: 'Military Developments', category: 'Security', enabled: false, color: '#F87171' },
+  { id: 'disasters', label: 'Natural Disasters', category: 'Environment', enabled: true, color: '#FBBF24' },
+  { id: 'earthquakes', label: 'Earthquakes', category: 'Environment', enabled: true, color: '#F59E0B' },
+  { id: 'wildfires', label: 'Wildfires', category: 'Environment', enabled: false, color: '#EF4444' },
+  { id: 'weather', label: 'Severe Weather', category: 'Environment', enabled: false, color: '#60A5FA' },
+  { id: 'floods', label: 'Flood Warnings', category: 'Environment', enabled: false, color: '#3B82F6' },
+  { id: 'volcanic', label: 'Volcanic Activity', category: 'Environment', enabled: false, color: '#DC2626' },
+  { id: 'humanitarian', label: 'Humanitarian Crises', category: 'Security', enabled: false, color: '#A78BFA' },
+  { id: 'sanctions', label: 'Sanctions', category: 'Economic', enabled: false, color: '#F472B6' },
+  { id: 'trade', label: 'Trade Restrictions', category: 'Economic', enabled: false, color: '#FB923C' },
+  { id: 'energy', label: 'Energy Infrastructure', category: 'Infrastructure', enabled: true, color: '#34D399' },
+  { id: 'pipelines', label: 'Oil & Gas Pipelines', category: 'Infrastructure', enabled: true, color: '#10B981' },
+  { id: 'cables', label: 'Undersea Cables', category: 'Infrastructure', enabled: false, color: '#22D3EE' },
+  { id: 'shipping', label: 'Shipping Routes', category: 'Infrastructure', enabled: false, color: '#38BDF8' },
+  { id: 'chokepoints', label: 'Trade Chokepoints', category: 'Infrastructure', enabled: true, color: '#FBBF24' },
+  { id: 'supplychain', label: 'Supply Chain Disruptions', category: 'Economic', enabled: false, color: '#F97316' },
+  { id: 'cyber', label: 'Cybersecurity Incidents', category: 'Security', enabled: false, color: '#C084FC' },
+  { id: 'tech', label: 'Technology Hubs', category: 'Economic', enabled: false, color: '#818CF8' },
+  { id: 'economic', label: 'Economic Activity', category: 'Economic', enabled: false, color: '#4ADE80' },
+  { id: 'financial', label: 'Financial Market Events', category: 'Economic', enabled: false, color: '#A3E635' },
+  { id: 'infrastructure', label: 'Infrastructure Disruptions', category: 'Infrastructure', enabled: false, color: '#94A3B8' },
+  { id: 'satellite', label: 'Satellite Observations', category: 'Other', enabled: false, color: '#67E8F9' },
+  { id: 'space', label: 'Space Launches', category: 'Other', enabled: false, color: '#E879F9' },
+];
+
+export const TIME_RANGES = [
+  { id: '1h' as const, label: '1h' },
+  { id: '6h' as const, label: '6h' },
+  { id: '24h' as const, label: '24h' },
+  { id: '48h' as const, label: '48h' },
+  { id: '7d' as const, label: '7d' },
+  { id: '30d' as const, label: '30d' },
+  { id: 'all' as const, label: 'All' },
+];
